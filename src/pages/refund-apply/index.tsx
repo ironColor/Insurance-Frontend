@@ -46,7 +46,18 @@ export default function RefundApplyPage() {
       try { await applyRefund(latest, refundReason, remark.trim()) } finally { finish() }
       if (!isActive()) return
       await Taro.redirectTo({ url: `/pages/refund-status/index?orderNo=${encodeURIComponent(order.orderNo)}` })
-    } catch (error) { if (isActive()) setResult(`${message(error)}。若已提交，请先查询退款记录，不要重复申请。`) }
+    } catch (error) {
+      if (isActive()) {
+        const errorMessage = message(error)
+        setResult(`${errorMessage}。若已提交，请先查询退款记录，不要重复申请。`)
+        await Taro.showModal({
+          title: '退款申请提示',
+          content: errorMessage,
+          showCancel: false,
+          confirmText: '我知道了'
+        }).catch(() => undefined)
+      }
+    }
     finally { lock.current = false; if (lifecycle.capture()()) setBusy(false) }
   }
   if (!order) return <View className='refund-page'><View className='refund-empty'>

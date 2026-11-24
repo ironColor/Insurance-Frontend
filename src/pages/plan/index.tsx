@@ -40,8 +40,11 @@ function PlanContent({ productConfig, shareUser }: { productConfig: ProductConfi
   const [feeVisible, setFeeVisible] = useState(false)
   const totalPremium = useMemo(() => calculatePremium(productConfig, selections), [productConfig, selections])
 
-  const choosePlan = (productId: string, planId: string | null) => {
-    setSelections((current) => ({ ...current, [productId]: planId }))
+  const choosePlan = (product: ProductItem, planId: string) => {
+    setSelections((current) => ({
+      ...current,
+      [product.id]: !product.required && current[product.id] === planId ? null : planId
+    }))
   }
 
   const continueInsuring = async () => {
@@ -83,6 +86,7 @@ function PlanContent({ productConfig, shareUser }: { productConfig: ProductConfi
       <View className='product-sections'>
         {productConfig.products.map((product, productIndex) => {
           const selectedPlan = getSelectedPlan(product, selections)
+          const selectedMorePlan = selectedPlan && !product.plans.slice(0, 2).some((plan) => plan.id === selectedPlan.id)
           return (
             <View className='insurance-card' key={product.id}>
               <View className='insurance-heading'>
@@ -95,17 +99,15 @@ function PlanContent({ productConfig, shareUser }: { productConfig: ProductConfi
               </View>
 
               <View className='plan-tabs'>
-                {!product.required && (
-                  <View className={`plan-tab ${!selectedPlan ? 'plan-tab-active' : ''}`} onClick={() => choosePlan(product.id, null)}>
-                    <Text>不选</Text>
-                  </View>
-                )}
                 {product.plans.slice(0, 2).map((plan) => (
-                  <View className={`plan-tab ${selectedPlan?.id === plan.id ? 'plan-tab-active' : ''}`} key={plan.id} onClick={() => choosePlan(product.id, plan.id)}>
+                  <View className={`plan-tab ${selectedPlan?.id === plan.id ? 'plan-tab-active' : ''}`} key={plan.id} onClick={() => choosePlan(product, plan.id)}>
                     <Text>{plan.name}</Text>
                   </View>
                 ))}
-                {product.plans.length > 2 && <View className={`plan-tab ${selectedPlan && !product.plans.slice(0, 2).some((plan) => plan.id === selectedPlan.id) ? 'plan-tab-active' : ''}`} onClick={() => setMorePlans(product)}><Text>{selectedPlan && !product.plans.slice(0, 2).some((plan) => plan.id === selectedPlan.id) ? selectedPlan.name : '更多方案'}</Text></View>}
+                {product.plans.length > 2 && <View className={`plan-tab ${selectedMorePlan ? 'plan-tab-active' : ''}`} onClick={() => {
+                  if (!product.required && selectedMorePlan) choosePlan(product, selectedPlan.id)
+                  else setMorePlans(product)
+                }}><Text>{selectedMorePlan ? selectedPlan.name : '更多方案'}</Text></View>}
               </View>
 
               {selectedPlan ? (
@@ -154,7 +156,7 @@ function PlanContent({ productConfig, shareUser }: { productConfig: ProductConfi
         <View className='detail-sheet detail-sheet-scrollable' onClick={(event) => event.stopPropagation()}>
           <View className='sheet-header'><Text className='sheet-title'>{morePlans.name} · 更多方案</Text><View className='sheet-close' onClick={() => setMorePlans(null)}>×</View></View>
           <ScrollView className='sheet-content' scrollY>
-            {morePlans.plans.slice(2).map((plan) => <Button key={plan.id} className='extra-plan-option' onClick={() => { choosePlan(morePlans.id, plan.id); setMorePlans(null) }}><Text>{plan.name}</Text><Text>¥{plan.premium.toFixed(2)}</Text></Button>)}
+            {morePlans.plans.slice(2).map((plan) => <Button key={plan.id} className='extra-plan-option' onClick={() => { choosePlan(morePlans, plan.id); setMorePlans(null) }}><Text>{plan.name}</Text><Text>¥{plan.premium.toFixed(2)}</Text></Button>)}
           </ScrollView>
         </View>
       </View>}
