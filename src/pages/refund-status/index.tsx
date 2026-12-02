@@ -18,7 +18,7 @@ export default function RefundStatusPage() {
   if (!order) return <View className='refund-status-page'><View className='refund-status-state'>
     <View className={loading || !error ? 'refund-status-spinner' : 'refund-status-state-icon'}>{loading || !error ? '' : '!'}</View>
     <Text className='refund-status-state-title'>{loading || !error ? '正在查询退款详情' : '退款详情暂时无法加载'}</Text>
-    {!!error && <><Text className='refund-status-state-copy'>{error}</Text><Button className='refund-status-action' hoverClass='refund-status-button-hover' onClick={reload}>重新查询</Button></>}
+    {!!error && <><Text className='refund-status-state-copy'>{error}</Text><Button className='refund-status-action' hoverClass='refund-status-button-hover' onClick={reload}>重新查询结果</Button></>}
   </View></View>
   const presentation = refundPresentation(order.refundList?.[0])
   const detail = parseOrderDetail(order, fieldLabels)
@@ -28,6 +28,7 @@ export default function RefundStatusPage() {
       <Text className='refund-status-title'>{presentation.title}</Text>
       <Text className='refund-status-description'>{presentation.description}</Text>
       <View className='refund-status-badge'><View className='refund-status-badge-dot' /><Text>{presentation.label}</Text></View>
+      <Button className='ui-primary-button' hoverClass='ui-button-hover' disabled={loading} loading={loading} onClick={reload}>重新查询结果</Button>
     </View>
     {order.refundList?.map((item, index) => <View className='refund-status-card' key={item.refundNo || index}>
       <View className='refund-status-section-heading'><Text className='refund-status-section-icon'>＄</Text><Text className='refund-status-section-title'>{index ? '历史退款信息' : '退款信息'}</Text></View>

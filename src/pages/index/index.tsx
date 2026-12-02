@@ -136,16 +136,6 @@ export default function ProductIntroPage() {
             </View>}
           </View>
         )}
-
-        {(pageConfig.documents || []).length > 0 && <View className='product-documents'>
-          <Text className='product-documents-title'>产品资料</Text>
-          {(pageConfig.documents || []).map((document) => (
-            <View className='product-document-row' key={document.id} onClick={() => showAgreement(document)}>
-              <Text>{document.title}</Text>
-              <Text className='product-document-open'>查看 ›</Text>
-            </View>
-          ))}
-        </View>}
       </View>
 
       <View className='fixed-action-bar'>

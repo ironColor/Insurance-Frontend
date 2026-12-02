@@ -85,8 +85,7 @@ export default function HomePage() {
     return () => { generation.current++ }
   }, [])
 
-  const openProduct = (value?: number | string) => {
-    const productId = homeProductId(value)
+  const openProduct = (productId?: string) => {
     if (!productId) {
       Taro.showToast({ title: '该产品暂不可用，请选择其他产品', icon: 'none' })
       return
@@ -94,6 +93,26 @@ export default function HomePage() {
     void Taro.navigateTo({ url: buildProductUrl('/pages/index/index', productId) }).catch(() => {
       void Taro.showToast({ title: '产品页面暂时无法打开，请重试', icon: 'none' })
     })
+  }
+
+  const openWebPage = async (url: string, title: string, source: 'banner' | 'company') => {
+    try {
+      await Taro.navigateTo({
+        url: `/pages/product-document/index?source=${source}&url=${encodeURIComponent(url)}&title=${encodeURIComponent(title)}`
+      })
+    } catch {
+      void Taro.showToast({ title: '网页暂时无法打开，请重试', icon: 'none' })
+    }
+  }
+
+  const openBanner = (banner: HomeBanner) => {
+    const productId = homeProductId(banner.productId)
+    const link = typeof banner.linkUrl === 'string' ? banner.linkUrl.trim() : ''
+    if (productId || !link) {
+      openProduct(productId)
+      return
+    }
+    void openWebPage(link, '网页', 'banner')
   }
 
   return (
@@ -112,7 +131,7 @@ export default function HomePage() {
           <Swiper className='hero-banner' circular autoplay indicatorDots>
             {banners.map((banner, index) => (
               <SwiperItem key={String(banner.bannerId ?? index)}>
-                <Image className='hero-banner-image' src={resolveMediaUrl(banner.bannerUrl)} mode='aspectFill' onClick={() => openProduct(banner.productId)} />
+                <Image className='hero-banner-image' src={resolveMediaUrl(banner.bannerUrl)} mode='aspectFill' onClick={() => openBanner(banner)} />
               </SwiperItem>
             ))}
           </Swiper>
@@ -177,12 +196,16 @@ export default function HomePage() {
 
         <ScrollView className='partner-scroll' scrollX>
           <View className='partner-grid'>
-            {companies.map((company, index) => (
-              <View className='partner-item' key={String(company.insCompanyId || index)}>
-                {company.logoUrl ? <Image className='partner-logo' src={resolveMediaUrl(company.logoUrl)} mode='aspectFit' /> : null}
-                <Text className='partner-name'>{company.companyNickName || company.companyName || '保险公司'}</Text>
-              </View>
-            ))}
+            {companies.map((company, index) => {
+              const name = company.companyNickName || company.companyName || '保险公司'
+              const link = typeof company.linkUrl === 'string' ? company.linkUrl.trim() : ''
+              return (
+                <View className='partner-item' key={String(company.insCompanyId || index)} onClick={link ? () => void openWebPage(link, name, 'company') : undefined}>
+                  {company.logoUrl ? <Image className='partner-logo' src={resolveMediaUrl(company.logoUrl)} mode='aspectFit' /> : null}
+                  <Text className='partner-name'>{name}</Text>
+                </View>
+              )
+            })}
             {companies.length === 0 && <Text className='home-empty'>暂无合作机构信息</Text>}
           </View>
         </ScrollView>

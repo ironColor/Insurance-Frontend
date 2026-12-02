@@ -2,7 +2,7 @@ import { money, refundStatus, type RefundRecord } from './order'
 
 /** 退款记录和字典共同决定展示状态；未知状态不得显示为已完成。 */
 export function refundPresentation(record?: RefundRecord) {
-  if (!record) return { tone: 'neutral', title: '暂无退款记录', label: '暂无记录', description: '如刚提交申请，请稍后重新进入查看。', note: '提交退款申请后，可在此查看处理进度。' }
+  if (!record) return { tone: 'neutral', title: '暂无退款记录', label: '暂无记录', description: '如刚提交申请，请稍后重新查询。', note: '提交退款申请后，可在此查看处理进度。' }
   const label = refundStatus(record.refundStatus)
   if (record.refundStatus === 'SUCCESS' || ['退款成功', '退款完成', '退款已完成', '已退款'].includes(label)) {
     return { tone: 'success', title: '退款已完成', label: '退款成功', description: `退款金额 ${money(record.refundAmount)}，请查收。`, note: '退款已完成。如对退款金额有疑问，可联系客服咨询。' }
@@ -13,5 +13,5 @@ export function refundPresentation(record?: RefundRecord) {
   if (['FAILED', 'FAIL', 'REJECTED'].includes(record.refundStatus || '') || ['退款失败', '已拒绝', '退款已拒绝', '拒绝退款'].includes(label)) {
     return { tone: 'failed', title: '退款未完成', label: label.startsWith('退款状态：') ? '退款未完成' : label, description: '本次退款未完成，请查看下方处理信息。', note: '如需了解退款处理情况，可联系客服咨询。' }
   }
-  return { tone: 'neutral', title: '退款状态待确认', label: '待确认', description: '退款进度暂未确认，请稍后重新进入查看。', note: '如需了解退款处理情况，可联系客服咨询。' }
+  return { tone: 'neutral', title: '退款状态待确认', label: '待确认', description: '退款进度暂未确认，请稍后重新查询。', note: '如需了解退款处理情况，可联系客服咨询。' }
 }

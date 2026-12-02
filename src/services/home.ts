@@ -16,6 +16,7 @@ export type InsuranceCompany = {
   companyNickName?: string
   companyEngName?: string
   logoUrl?: string
+  linkUrl?: string | null
   sort?: number
   status?: string
 }
