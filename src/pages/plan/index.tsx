@@ -39,6 +39,7 @@ function PlanContent({ productConfig, shareUser }: { productConfig: ProductConfi
   const [noticeVisible, setNoticeVisible] = useState(false)
   const [feeVisible, setFeeVisible] = useState(false)
   const totalPremium = useMemo(() => calculatePremium(productConfig, selections), [productConfig, selections])
+  const productDocuments = productConfig.intro.documents ?? []
 
   const choosePlan = (product: ProductItem, planId: string) => {
     setSelections((current) => ({
@@ -129,7 +130,7 @@ function PlanContent({ productConfig, shareUser }: { productConfig: ProductConfi
           )
         })}
 
-        {productConfig.forceRead.length > 0 && <View className='notice-card' onClick={() => setNoticeVisible(true)}>
+        {productDocuments.length > 0 && <View className='notice-card' onClick={() => setNoticeVisible(true)}>
           <View className='notice-icon'>!</View>
           <View className='notice-copy'>
             <Text className='notice-title'>投保须知</Text>
@@ -209,7 +210,7 @@ function PlanContent({ productConfig, shareUser }: { productConfig: ProductConfi
               <View className='sheet-close' onClick={() => setNoticeVisible(false)}>×</View>
             </View>
             <ScrollView className='sheet-content' scrollY>
-              {productConfig.forceRead.map((document) => <View key={document.id}>
+              {productDocuments.map((document) => <View key={document.id}>
                 <Text className='notice-section-title'>{document.title}</Text>
                 {document.contentType === 'text' ? document.content.map((content, index) => <RichText className='notice-paragraph' key={index} nodes={content} />) : <Button className='ui-secondary-button' hoverClass='ui-button-hover' onClick={() => void openProductDocument(document).catch(() => undefined)}>查看文件</Button>}
               </View>)}
