@@ -122,6 +122,23 @@ export function insuredFieldValue(field: InsuredField, value: string): string {
   return field.type === '单选' || field.type === '多选' ? value : value.trim()
 }
 
+function validEmail(value: string): boolean {
+  const parts = value.split('@')
+  if (parts.length !== 2 || value.length > 254 || parts[0].length > 64) return false
+  const local = /^[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\.[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+)*$/
+  const domain = /^(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\.)+[A-Za-z](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?$/
+  return local.test(parts[0]) && domain.test(parts[1])
+}
+
+// GB 32100：前 17 位按 MOD 31-3 加权，最后一位为校验码。
+function validCreditCode(value: string): boolean {
+  if (!/^[1-9A-HJ-NPQRTUWXY]{2}\d{6}[0-9A-HJ-NPQRTUWXY]{10}$/.test(value)) return false
+  const characters = '0123456789ABCDEFGHJKLMNPQRTUWXY'
+  const weights = [1, 3, 9, 27, 19, 26, 16, 17, 20, 29, 25, 13, 8, 24, 10, 30, 28]
+  const sum = weights.reduce((total, weight, index) => total + characters.indexOf(value[index]) * weight, 0)
+  return value[17] === characters[(31 - sum % 31) % 31]
+}
+
 export function insuredFieldError(field: InsuredField, raw: string): string {
   const value = insuredFieldValue(field, raw)
   const type = insuredFieldType(field)
@@ -131,6 +148,13 @@ export function insuredFieldError(field: InsuredField, raw: string): string {
   if (type === '手机' && !/^1\d{10}$/.test(value)) return '请输入11位手机号'
   if (type === '单选' && !field.options?.includes(value)) return `请重新选择${field.name}`
   if (type === '多选' && value.split('、').some(item => !field.options?.includes(item))) return `请重新选择${field.name}`
+  if (type === '文本') {
+    const rule = field.validType?.trim().toLowerCase()
+    if (rule === 'email' && !validEmail(value)) return '请输入正确的邮箱地址'
+    if (rule === 'credit' && !validCreditCode(value)) return '请输入正确的18位统一社会信用代码（大写字母和数字）'
+    if (rule === 'number' && !/^\d+$/.test(value)) return '请输入纯数字'
+    if (rule === 'amount' && !/^\d+(?:\.\d{1,2})?$/.test(value)) return '请输入正确的金额（非负数，最多两位小数）'
+  }
   return ''
 }
 

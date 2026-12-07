@@ -38,6 +38,7 @@ function PlanContent({ productConfig, shareUser }: { productConfig: ProductConfi
   const [morePlans, setMorePlans] = useState<ProductItem | null>(null)
   const [noticeVisible, setNoticeVisible] = useState(false)
   const [feeVisible, setFeeVisible] = useState(false)
+  const [insureConfirmVisible, setInsureConfirmVisible] = useState(false)
   const totalPremium = useMemo(() => calculatePremium(productConfig, selections), [productConfig, selections])
   const productDocuments = productConfig.intro.documents ?? []
 
@@ -48,7 +49,7 @@ function PlanContent({ productConfig, shareUser }: { productConfig: ProductConfi
     }))
   }
 
-  const continueInsuring = async () => {
+  const continueInsuring = () => {
     const missingMainProduct = productConfig.products.find((product) => product.required && !selections[product.id])
     if (missingMainProduct) {
       Taro.showToast({ title: `请选择${missingMainProduct.name}方案`, icon: 'none' })
@@ -59,15 +60,11 @@ function PlanContent({ productConfig, shareUser }: { productConfig: ProductConfi
       Taro.showToast({ title: '请至少选择一项保障方案', icon: 'none' })
       return
     }
-    const result = await Taro.showModal({
-      title: '温馨提示',
-      content: '您即将进入投保流程，请准备好投保人与被保险人的身份信息。',
-      cancelText: '再看看',
-      confirmText: '去填写',
-      confirmColor: '#2d91e8'
-    })
-    if (!result.confirm) return
+    setInsureConfirmVisible(true)
+  }
 
+  const confirmInsuring = () => {
+    setInsureConfirmVisible(false)
     const savedDraft = Taro.getStorageSync<InsuranceDraft>(INSURANCE_DRAFT_KEY)
     const validSavedValues = savedDraft?.formValues && typeof savedDraft.formValues === 'object' && !Array.isArray(savedDraft.formValues) && Object.values(savedDraft.formValues).every((value) => typeof value === 'string')
     const samePlans = validSavedValues && savedDraft?.productId === productConfig.id && productConfig.products.every((product) => savedDraft.selectedPlans?.[product.id] === selections[product.id])
@@ -152,6 +149,20 @@ function PlanContent({ productConfig, shareUser }: { productConfig: ProductConfi
         </View>
         <Button className='insure-now-button' onClick={continueInsuring}>立即投保</Button>
       </View>
+
+      {insureConfirmVisible && (
+        <View className='insure-confirm-mask' catchMove>
+          <View className='insure-confirm-dialog' ariaRole='dialog' ariaLabel='温馨提示'>
+            <View className='insure-confirm-icon'><Text>i</Text></View>
+            <Text className='insure-confirm-title'>温馨提示</Text>
+            <Text className='insure-confirm-copy'>您即将进入投保流程，请准备好投保人与被保险人的身份信息。</Text>
+            <View className='insure-confirm-actions'>
+              <Button className='insure-confirm-button insure-confirm-cancel' hoverClass='ui-button-hover' onClick={() => setInsureConfirmVisible(false)}>再看看</Button>
+              <Button className='insure-confirm-button insure-confirm-submit' hoverClass='ui-button-hover' onClick={confirmInsuring}>去填写</Button>
+            </View>
+          </View>
+        </View>
+      )}
 
       {morePlans && <View className='sheet-mask' onClick={() => setMorePlans(null)}>
         <View className='detail-sheet detail-sheet-scrollable' onClick={(event) => event.stopPropagation()}>
