@@ -105,7 +105,7 @@ const fieldTypes: Record<string, InsuredField['type']> = {
   日期: '日期', date: '日期',
   单选: '单选', 下拉: '单选', radio: '单选', single: '单选', dropdown: '单选',
   多选: '多选', select: '多选', checkbox: '多选', multiple: '多选', multiselect: '多选',
-  身份证: '身份证', idcard: '身份证', id_card: '身份证', identitycard: '身份证',
+  身份证: '身份证', card: '身份证', idcard: '身份证', id_card: '身份证', identitycard: '身份证',
   手机: '手机', 手机号: '手机', phone: '手机', mobile: '手机', tel: '手机'
 }
 

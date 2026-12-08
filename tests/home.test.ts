@@ -118,3 +118,19 @@ test('热门产品失败时 Banner 仍能点击；重试和加载更多保留服
   cards[10].props.onClick!(); assert.equal(navigations[1], '/pages/index/index?productId=11')
   assert.equal(findAll(tree, 'home-products-more').length, 0)
 })
+
+
+test('历史 OSS HTTP 图片改用 HTTPS，保留路径、签名和已有 HTTPS 地址', () => {
+  const path = '/2026/12/07/banner.png?Expires=123&Signature=a%2Bb%2Fc%3D'
+  const host = 'isms-cloud.oss-cn-beijing.aliyuncs.com'
+  assert.equal(home.resolveMediaUrl(`http://${host}${path}`), `https://${host}${path}`)
+  assert.equal(home.resolveMediaUrl(`  http://${host}/logo.png  `), `https://${host}/logo.png`)
+  assert.equal(home.resolveMediaUrl(`https://${host}${path}`), `https://${host}${path}`)
+  assert.equal(home.resolveMediaUrl('http://www.zfxbaoxian.com/logo.png'), 'https://www.zfxbaoxian.com/logo.png')
+  assert.equal(home.resolveMediaUrl('//cdn.example.com/logo.png'), 'https://cdn.example.com/logo.png')
+  assert.equal(home.resolveMediaUrl(' /images/logo.png '), 'https://www.zfxbaoxian.com/images/logo.png')
+  assert.equal(home.resolveMediaUrl(undefined), '')
+  assert.equal(home.resolveMediaUrl('  '), '')
+  assert.equal(home.resolveMediaUrl('http://external.example.com/logo.png'), 'http://external.example.com/logo.png')
+  assert.equal(home.resolveMediaUrl(`http://${host}.example.com/logo.png`), `http://${host}.example.com/logo.png`)
+})

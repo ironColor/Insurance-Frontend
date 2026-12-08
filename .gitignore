@@ -13,3 +13,4 @@ project.private.config.json
 !tests/home.test.ts
 !tests/product-intro.test.ts
 !tests/insured-fields.test.ts
+!tests/card-field.test.ts

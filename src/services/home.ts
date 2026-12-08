@@ -61,10 +61,16 @@ export async function fetchHomeProducts(pageNum = 1): Promise<{ rows: HomeProduc
 }
 
 export function resolveMediaUrl(url?: string): string {
-  if (!url) return ''
-  if (/^https?:\/\//i.test(url)) return url
-  if (url.startsWith('//')) return `https:${url}`
-  return `https://www.zfxbaoxian.com/${url.replace(/^\//, '')}`
+  const value = url?.trim()
+  if (!value) return ''
+  // 这两个自有资源域名已验证支持 HTTPS；兼容后台保存的旧 HTTP 地址。
+  // 不替换未知站点的协议，避免破坏第三方链接或签名查询参数。
+  if (/^http:\/\/(?:www\.zfxbaoxian\.com|isms-cloud\.oss-cn-beijing\.aliyuncs\.com)(?=[/?#]|$)/i.test(value)) {
+    return value.replace(/^http:/i, 'https:')
+  }
+  if (/^https?:\/\//i.test(value)) return value
+  if (value.startsWith('//')) return `https:${value}`
+  return `https://www.zfxbaoxian.com/${value.replace(/^\/+/, '')}`
 }
 
 export async function fetchHomeData(): Promise<{ banners: HomeBanner[]; companies: InsuranceCompany[] }> {

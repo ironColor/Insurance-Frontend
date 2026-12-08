@@ -267,3 +267,11 @@
 .partner-logo { width: 132px; height: 48px; }
 .partner-name { overflow: hidden; max-width: 100%; margin-top: 7px; color: #59718a; font-size: 20px; text-overflow: ellipsis; white-space: nowrap; }
 .home-slogan { padding-top: 28px; color: #94a9ba; }
+
+/* TAPD #1000084: three companies per row, up to two rows per slide. */
+.partner-swiper { width: 100%; }
+.partner-swiper-rows-1 { height: 124px; }
+.partner-swiper-rows-2 { height: 244px; }
+.partner-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; min-width: 0; padding: 2px 0 18px; }
+.partner-item { width: auto; min-width: 0; box-sizing: border-box; }
+.partner-logo { max-width: 100%; }

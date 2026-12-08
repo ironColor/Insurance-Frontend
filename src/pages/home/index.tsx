@@ -1,4 +1,4 @@
-import { Button, Image, ScrollView, Swiper, SwiperItem, Text, View } from '@tarojs/components'
+import { Button, Image, RichText, Swiper, SwiperItem, Text, View } from '@tarojs/components'
 import Taro from '@tarojs/taro'
 import { useEffect, useRef, useState } from 'react'
 
@@ -115,6 +115,9 @@ export default function HomePage() {
     void openWebPage(link, '网页', 'banner')
   }
 
+  const companyPages = Array.from({ length: Math.ceil(companies.length / 6) }, (_, index) => companies.slice(index * 6, index * 6 + 6))
+  const companyRows = Math.min(2, Math.ceil(companies.length / 3))
+
   return (
     <View className='home-page'>
       <LocationHeader />
@@ -176,7 +179,9 @@ export default function HomePage() {
               <View className='product-info'>
                 <Text className='product-tag'>保障方案</Text>
                 <Text className='product-name'>{product.productName || product.productTitle || '保险产品'}</Text>
-                <Text className='product-description'>{product.productName && product.productTitle && product.productName !== product.productTitle ? product.productTitle : '了解保障内容与投保方案'}</Text>
+                {product.productName && product.productTitle && product.productName !== product.productTitle
+                  ? <RichText className='product-description' nodes={product.productTitle} />
+                  : <Text className='product-description'>了解保障内容与投保方案</Text>}
               </View>
               <View className='insure-button'>查看 ›</View>
             </View>
@@ -194,21 +199,26 @@ export default function HomePage() {
           </View>
         </View>
 
-        <ScrollView className='partner-scroll' scrollX>
-          <View className='partner-grid'>
-            {companies.map((company, index) => {
-              const name = company.companyNickName || company.companyName || '保险公司'
-              const link = typeof company.linkUrl === 'string' ? company.linkUrl.trim() : ''
-              return (
-                <View className='partner-item' key={String(company.insCompanyId || index)} onClick={link ? () => void openWebPage(link, name, 'company') : undefined}>
-                  {company.logoUrl ? <Image className='partner-logo' src={resolveMediaUrl(company.logoUrl)} mode='aspectFit' /> : null}
-                  <Text className='partner-name'>{name}</Text>
+        {companies.length > 0 ? (
+          <Swiper className={`partner-swiper partner-swiper-rows-${companyRows}`} interval={3000} autoplay={companyPages.length > 1} circular={companyPages.length > 1}>
+            {companyPages.map((page, pageIndex) => (
+              <SwiperItem key={pageIndex}>
+                <View className='partner-grid'>
+                  {page.map((company, index) => {
+                    const name = company.companyNickName || company.companyName || '保险公司'
+                    const link = typeof company.linkUrl === 'string' ? company.linkUrl.trim() : ''
+                    return (
+                      <View className='partner-item' key={String(company.insCompanyId || index)} onClick={link ? () => void openWebPage(link, name, 'company') : undefined}>
+                        {company.logoUrl ? <Image className='partner-logo' src={resolveMediaUrl(company.logoUrl)} mode='aspectFit' /> : null}
+                        <Text className='partner-name'>{name}</Text>
+                      </View>
+                    )
+                  })}
                 </View>
-              )
-            })}
-            {companies.length === 0 && <Text className='home-empty'>暂无合作机构信息</Text>}
-          </View>
-        </ScrollView>
+              </SwiperItem>
+            ))}
+          </Swiper>
+        ) : <Text className='home-empty'>暂无合作机构信息</Text>}
 
         <View className='home-slogan'>
           <View className='slogan-shield'>✓</View>

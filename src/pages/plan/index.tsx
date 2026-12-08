@@ -77,8 +77,7 @@ function PlanContent({ productConfig, shareUser }: { productConfig: ProductConfi
     <View className='plan-page'>
       <View className='plan-hero'>
         <View className='plan-hero-glow' />
-        <Text className='plan-hero-title'>{productConfig.title}</Text>
-        <Text className='plan-hero-subtitle'>{productConfig.subtitle}</Text>
+        <RichText className='plan-hero-subtitle' nodes={productConfig.subtitle} />
       </View>
 
       <View className='product-sections'>

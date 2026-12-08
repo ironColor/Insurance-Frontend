@@ -73,7 +73,6 @@ export default function ProductIntroPage() {
 
       <View className='page-content'>
         <View className='letter-card'>
-          <Text className='letter-title'>{pageConfig.letterTitle || config.title}</Text>
           {pageConfig.letterContent && <RichText className='letter-content' nodes={pageConfig.letterContent} />}
         </View>
 
