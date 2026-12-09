@@ -36,11 +36,12 @@ function PlanContent({ productConfig, shareUser }: { productConfig: ProductConfi
   const [selections, setSelections] = useState<SelectedPlanMap>(() => createDefaultSelections(productConfig))
   const [detail, setDetail] = useState<DetailState>(null)
   const [morePlans, setMorePlans] = useState<ProductItem | null>(null)
-  const [noticeVisible, setNoticeVisible] = useState(false)
+  const [noticeDocumentId, setNoticeDocumentId] = useState<string | null>(null)
   const [feeVisible, setFeeVisible] = useState(false)
   const [insureConfirmVisible, setInsureConfirmVisible] = useState(false)
   const totalPremium = useMemo(() => calculatePremium(productConfig, selections), [productConfig, selections])
   const productDocuments = productConfig.intro.documents ?? []
+  const noticeDocument = productDocuments.find((document) => document.id === noticeDocumentId)
 
   const choosePlan = (product: ProductItem, planId: string) => {
     setSelections((current) => ({
@@ -126,7 +127,7 @@ function PlanContent({ productConfig, shareUser }: { productConfig: ProductConfi
           )
         })}
 
-        {productDocuments.length > 0 && <View className='notice-card' onClick={() => setNoticeVisible(true)}>
+        {productDocuments.length > 0 && <View className='notice-card' onClick={() => setNoticeDocumentId(productDocuments[0].id)}>
           <View className='notice-icon'>!</View>
           <View className='notice-copy'>
             <Text className='notice-title'>投保须知</Text>
@@ -212,20 +213,35 @@ function PlanContent({ productConfig, shareUser }: { productConfig: ProductConfi
         </View>
       )}
 
-      {noticeVisible && (
-        <View className='sheet-mask' onClick={() => setNoticeVisible(false)}>
+      {noticeDocument && (
+        <View className='sheet-mask' onClick={() => setNoticeDocumentId(null)}>
           <View className='detail-sheet detail-sheet-scrollable notice-sheet' onClick={(event) => event.stopPropagation()}>
             <View className='sheet-header'>
               <Text className='sheet-title'>投保须知</Text>
-              <View className='sheet-close' onClick={() => setNoticeVisible(false)}>×</View>
+              <View className='sheet-close' onClick={() => setNoticeDocumentId(null)}>×</View>
             </View>
-            <ScrollView className='sheet-content' scrollY>
-              {productDocuments.map((document) => <View key={document.id}>
-                <Text className='notice-section-title'>{document.title}</Text>
-                {document.contentType === 'text' ? document.content.map((content, index) => <RichText className='notice-paragraph' key={index} nodes={content} />) : <Button className='ui-secondary-button' hoverClass='ui-button-hover' onClick={() => void openProductDocument(document).catch(() => undefined)}>查看文件</Button>}
-              </View>)}
+            {productDocuments.length > 1 && (
+              <ScrollView className='notice-tabs' scrollX>
+                <View className='notice-tabs-track'>
+                  {productDocuments.map((document) => (
+                    <Button
+                      key={document.id}
+                      className={`notice-tab${document.id === noticeDocument.id ? ' notice-tab-active' : ''}`}
+                      onClick={() => setNoticeDocumentId(document.id)}
+                    >
+                      {document.title}
+                    </Button>
+                  ))}
+                </View>
+              </ScrollView>
+            )}
+            <ScrollView key={noticeDocument.id} className='sheet-content' scrollY>
+              <Text className='notice-section-title'>{noticeDocument.title}</Text>
+              {noticeDocument.contentType === 'text'
+                ? noticeDocument.content.map((content, index) => <RichText className='notice-paragraph' key={index} nodes={content} />)
+                : <Button className='ui-secondary-button' hoverClass='ui-button-hover' onClick={() => void openProductDocument(noticeDocument).catch(() => undefined)}>查看文件</Button>}
             </ScrollView>
-            <Button className='sheet-button' onClick={() => setNoticeVisible(false)}>我知道了</Button>
+            <Button className='sheet-button' onClick={() => setNoticeDocumentId(null)}>我知道了</Button>
           </View>
         </View>
       )}

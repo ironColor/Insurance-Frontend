@@ -109,12 +109,13 @@ const fieldTypes: Record<string, InsuredField['type']> = {
   手机: '手机', 手机号: '手机', phone: '手机', mobile: '手机', tel: '手机'
 }
 
-/** text 是输入控件类型，card/phone 是接口独立配置的校验类型；选择项不套用文本校验。 */
-export function insuredFieldType(field: Pick<InsuredField, 'type' | 'validType'>): InsuredField['type'] {
+/** 文本输入按接口配置的格式校验；选择项不套用文本校验。 */
+export function insuredFieldType(field: Pick<InsuredField, 'type' | 'validType'>): InsuredField['type'] | '邮箱' {
   if (field.type !== '文本') return field.type
   const rule = field.validType?.trim().toLowerCase()
   if (rule === 'card' || rule === 'idcard') return '身份证'
   if (rule === 'phone' || rule === 'mobile') return '手机'
+  if (rule === 'email' || rule === 'mail' || rule === '邮箱') return '邮箱'
   return field.type
 }
 
@@ -139,6 +140,16 @@ function validCreditCode(value: string): boolean {
   return value[17] === characters[(31 - sum % 31) % 31]
 }
 
+function isEmailAddress(value: string): boolean {
+  const at = value.indexOf('@')
+  if (at < 1 || at > 64 || value.length > 254) return false
+  const localPart = value.slice(0, at)
+  const domain = value.slice(at + 1)
+  return localPart.split('.').every((part) => /^[a-z0-9!#$%&'*+\/=?^_`{|}~-]+$/i.test(part))
+    && domain.includes('.')
+    && domain.split('.').every((label) => /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/i.test(label))
+}
+
 export function insuredFieldError(field: InsuredField, raw: string): string {
   const value = insuredFieldValue(field, raw)
   const type = insuredFieldType(field)
@@ -146,6 +157,7 @@ export function insuredFieldError(field: InsuredField, raw: string): string {
   if (!value) return ''
   if (type === '身份证' && !/^\d{17}[\dXx]$/.test(value)) return '请输入18位身份证号码'
   if (type === '手机' && !/^1\d{10}$/.test(value)) return '请输入11位手机号'
+  if (type === '邮箱' && !isEmailAddress(value)) return '请输入正确的邮箱地址'
   if (type === '单选' && !field.options?.includes(value)) return `请重新选择${field.name}`
   if (type === '多选' && value.split('、').some(item => !field.options?.includes(item))) return `请重新选择${field.name}`
   if (type === '文本') {

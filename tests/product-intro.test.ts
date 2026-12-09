@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 import { loadSourceModule } from './source-module'
 import type { ProductDocument } from '../src/services/product-types'
 
-function introPage(agreements: ProductDocument[]) {
+function introPage(agreements: ProductDocument[], documents: ProductDocument[] = []) {
   const defaults = loadSourceModule<typeof import('../src/services/default-product-agreements')>('src/services/default-product-agreements.ts', {
     '../assets/agreements/user-service.html?raw': readFileSync('src/assets/agreements/user-service.html', 'utf8'),
     '../assets/agreements/privacy-policy.html?raw': readFileSync('src/assets/agreements/privacy-policy.html', 'utf8')
@@ -12,7 +12,7 @@ function introPage(agreements: ProductDocument[]) {
   const slots: unknown[] = []; let cursor = 0; let mounted = false; let onShow = () => {}; const effects: (() => void)[] = []
   const calls: string[] = []
   const jsx = (type: unknown, props: Record<string, unknown>) => ({ type, props })
-  const config = { id: 'P', title: '测试产品', intro: { location: '部门不作为定位', media: { mode: 'images' }, agreements } }
+  const config = { id: 'P', title: '测试产品', intro: { location: '部门不作为定位', media: { mode: 'images' }, agreements, documents } }
   const { default: Page } = loadSourceModule<{ default(): any }>('src/pages/index/index.tsx', {
     react: {
       useState(value: unknown) { const idx = cursor++; if (!(idx in slots)) slots[idx] = value; return [slots[idx], (next: any) => { slots[idx] = typeof next === 'function' ? next(slots[idx]) : next }] },
@@ -53,8 +53,12 @@ test('无后台协议：展示两份附件，可独立读全文，只有手动�
   page.onShow(); assert.equal(page.find('start-button')[0].disabled, true)
 })
 
-test('已有后台协议：不混入默认协议，取消勾选立即恢复禁用', () => {
-  const page = introPage([{ id: 'custom', title: '产品专属协议', contentType: 'text', content: ['<p>专属条款测试</p>'] }])
+test('有后台产品资料和协议时，介绍页只展示配置的协议，取消勾选后禁用投保', () => {
+  const page = introPage(
+    [{ id: 'custom', title: '产品专属协议', contentType: 'text', content: ['<p>专属条款测试</p>'] }],
+    [{ id: 'material', title: '特别约定', contentType: 'text', content: ['<p>产品资料测试</p>'] }]
+  )
+  assert.equal(page.find('product-documents').length, 0)
   assert.deepEqual(page.find('agreement-link').map(p => p.children[1]), ['产品专属协议'])
   page.find('agreement-link')[0].onClick(); assert.equal(page.find('agreement-modal-text')[0].nodes, '<p>专属条款测试</p>')
   page.find('agreement-modal-close')[0].onClick(); assert.equal(page.find('start-button')[0].disabled, true)

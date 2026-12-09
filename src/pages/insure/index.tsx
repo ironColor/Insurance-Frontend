@@ -11,6 +11,7 @@ import { openProductDocument } from '../../services/product-document'
 import './index.css'
 
 type ErrorMap = Record<string, string>
+const inputMaxLengths = { 身份证: 20, 手机: 11, 邮箱: -1, 文本: 50 }
 
 export default function InsurePage() {
   const { config, loading, error, reload } = useProductConfig()
@@ -153,9 +154,10 @@ function InsureContent({ productConfig, initialDraft }: { productConfig: Product
         <View className='form-section' key={group.id}>
           <Text className='form-section-title'>{group.name}</Text>
           {group.fields.map((field, fieldIndex) => {
+            const inputType = insuredFieldType(field)
             return (
               <View id={`insure-field-${groupIndex}-${fieldIndex}`} className={`form-row-wrap ${errors[field.id] ? 'form-row-error' : ''}`} key={field.id}>
-                {field.type === '日期' ? (
+                {inputType === '日期' ? (
                   <Picker
                     mode='date'
                     disabled={field.editable === false}
@@ -168,13 +170,13 @@ function InsureContent({ productConfig, initialDraft }: { productConfig: Product
                       <Text className='form-arrow'>›</Text>
                     </View>
                   </Picker>
-                ) : field.type === '多选' ? (
+                ) : inputType === '多选' ? (
                   <View className='form-row' onClick={() => field.editable !== false && setMultiSelectField({ id: field.id, name: field.name, options: field.options || [] })}>
                     <Text className='form-label'>{field.required && <Text className='required-mark'>*</Text>}{field.name}</Text>
                     <Text className={values[field.id] ? 'form-value' : 'form-placeholder'}>{values[field.id] || field.placeholder}</Text>
                     <Text className='form-arrow'>›</Text>
                   </View>
-                ) : field.type === '单选' ? (
+                ) : inputType === '单选' ? (
                   <Picker
                     mode='selector'
                     disabled={field.editable === false}
@@ -193,8 +195,8 @@ function InsureContent({ productConfig, initialDraft }: { productConfig: Product
                     <Input
                       className='form-input'
                       disabled={field.editable === false}
-                      type={insuredFieldType(field) === '手机' ? 'number' : 'text'}
-                      maxlength={insuredFieldType(field) === '身份证' ? 20 : insuredFieldType(field) === '手机' ? 11 : 50}
+                      type={inputType === '手机' ? 'number' : 'text'}
+                      maxlength={inputMaxLengths[inputType]}
                       placeholder={field.placeholder}
                       value={values[field.id] || ''}
                       onInput={(event) => updateValue(field.id, event.detail.value)}
