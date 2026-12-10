@@ -2,6 +2,7 @@ import Taro from '@tarojs/taro'
 
 import { apiRequest, apiUpload } from './api'
 import { getAuthSession, saveAuthSession } from './session'
+import { resolveMediaUrl } from './home'
 
 const PROFILE_STORAGE_KEY = 'insurance-user-profile'
 
@@ -34,11 +35,13 @@ const genderToCode = (gender: UserProfile['gender']) => gender === '男' ? '0' :
 
 export function getUserProfile(): UserProfile {
   const stored = Taro.getStorageSync<Partial<UserProfile>>(PROFILE_STORAGE_KEY)
-  return stored && typeof stored === 'object' ? { ...emptyProfile, ...stored } : emptyProfile
+  return stored && typeof stored === 'object'
+    ? { ...emptyProfile, ...stored, avatarUrl: resolveMediaUrl(stored.avatarUrl) }
+    : emptyProfile
 }
 
 export function cacheUserProfile(profile: UserProfile): void {
-  Taro.setStorageSync(PROFILE_STORAGE_KEY, profile)
+  Taro.setStorageSync(PROFILE_STORAGE_KEY, { ...profile, avatarUrl: resolveMediaUrl(profile.avatarUrl) })
 }
 
 export function cachePhone(phone?: string, userId?: string): void {
@@ -59,7 +62,7 @@ export async function fetchUserProfile(shouldApply: () => boolean = () => true):
   if (!user) throw new Error('用户资料为空')
   const profile: UserProfile = {
     userId: String(user.userId || userId),
-    avatarUrl: user.avatar || '',
+    avatarUrl: resolveMediaUrl(user.avatar),
     nickname: user.nickName || '',
     gender: genderFromCode(user.sex),
     birthday: user.birth?.slice(0, 10) || '',
@@ -91,7 +94,7 @@ export async function uploadUserAvatar(filePath: string): Promise<string> {
   if (!hasProfileUserId()) throw new Error('头像暂时无法修改，请稍后重试')
   const file = await apiUpload<RemoteFile>('/user/upload', filePath)
   if (!file?.url) throw new Error('头像上传失败，请重试')
-  return file.url
+  return resolveMediaUrl(file.url)
 }
 
 export function clearUserProfile(): void {

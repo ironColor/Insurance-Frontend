@@ -1,26 +1,33 @@
 import { Button, Image, Text, View } from '@tarojs/components'
 import Taro from '@tarojs/taro'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 
 import { getUserProfile, saveUserProfile, uploadUserAvatar } from '../../services/profile'
+import { chooseCompressedAvatar, getErrorDetail, SelectedAvatar, validateAvatar } from '../../services/avatar'
 
 import './index.css'
 
 export default function AvatarPage() {
   const [avatarUrl, setAvatarUrl] = useState(() => getUserProfile().avatarUrl)
+  const selectedAvatar = useRef<SelectedAvatar | null>(null)
   const [saving, setSaving] = useState(false)
+  const savingRef = useRef(false)
 
   const choose = async (sourceType: 'camera' | 'album') => {
     try {
-      const result = await Taro.chooseMedia({ count: 1, mediaType: ['image'], sourceType: [sourceType] })
-      if (result.tempFiles[0]?.tempFilePath) setAvatarUrl(result.tempFiles[0].tempFilePath)
-    } catch {
-      // 用户取消选择时保持当前头像。
+      const selected = await chooseCompressedAvatar(sourceType)
+      if (selected) {
+        selectedAvatar.current = selected
+        setAvatarUrl(selected.path)
+      }
+    } catch (error) {
+      if (/cancel/i.test(getErrorDetail(error))) return
+      await Taro.showModal({ title: '图片选择失败', content: getErrorDetail(error).split('\n')[0], showCancel: false, confirmText: '知道了' })
     }
   }
 
   const save = async () => {
-    if (saving) return
+    if (savingRef.current) return
     if (!avatarUrl) {
       Taro.showToast({ title: '请先选择头像', icon: 'none' })
       return
@@ -29,15 +36,23 @@ export default function AvatarPage() {
       Taro.navigateBack()
       return
     }
+    savingRef.current = true
     setSaving(true)
+    let stage = '头像处理失败'
     try {
-      const uploadedUrl = await uploadUserAvatar(avatarUrl)
+      const selected = selectedAvatar.current
+      if (!selected) throw new Error('请重新选择头像。')
+      validateAvatar(selected)
+      stage = '头像上传失败'
+      const uploadedUrl = await uploadUserAvatar(selected.path)
+      stage = '头像资料保存失败'
       await saveUserProfile({ ...getUserProfile(), avatarUrl: uploadedUrl })
       Taro.showToast({ title: '头像已保存', icon: 'success' })
       Taro.navigateBack()
     } catch (error) {
-      Taro.showToast({ title: error instanceof Error ? error.message : '头像保存失败，请重试', icon: 'none' })
+      await Taro.showModal({ title: stage, content: getErrorDetail(error).split('\n')[0], showCancel: false, confirmText: '知道了' })
     } finally {
+      savingRef.current = false
       setSaving(false)
     }
   }

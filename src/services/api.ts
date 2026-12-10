@@ -2,6 +2,7 @@ import Taro from '@tarojs/taro'
 
 import { AuthSession, clearAuthSession, getAuthSession } from './session'
 import { parseApiJson } from './json'
+import { getErrorDetail } from './avatar'
 
 export const API_BASE_URL = 'https://www.zfxbaoxian.com/prod-api/wxmini'
 
@@ -95,15 +96,31 @@ export async function apiUpload<T>(path: string, filePath: string): Promise<T> {
     name: 'file',
     timeout: 60000,
     header: authHeader(session)
+  }).catch((error: unknown) => {
+    const detail = getErrorDetail(error)
+    const hint = /domain|url not in/i.test(detail) ? '请检查 uploadFile 合法域名配置。'
+      : /ssl|tls|certificate|cert /i.test(detail) ? '请检查 HTTPS 证书及证书链。'
+        : /timeout|timed out/i.test(detail) ? '上传超时，请检查网络或稍后重试。'
+          : '请检查网络连接，或稍后重试。'
+    throw new ApiError(`上传请求失败，${hint}\n${detail}`)
   })
-  if (response.statusCode === 401 || response.statusCode === 403) {
-    return unwrapResponse<T>(response.data, response.statusCode, session)
-  }
-  let body: ApiResponse<T>
+  let body: ApiResponse<T> | string = response.data
   try {
     body = parseApiJson(response.data) as ApiResponse<T>
   } catch {
-    throw new Error('上传服务返回内容异常')
+    // 保留 HTTP 状态；不把网关 HTML 错误页直接展示给用户。
   }
-  return unwrapResponse(body, response.statusCode, session)
+  requireLoginOnRejection(body, response.statusCode, session)
+  const payload = body && typeof body === 'object' && !Array.isArray(body) ? body : undefined
+  const code = typeof payload?.code === 'number' ? payload.code : undefined
+  const message = typeof payload?.msg === 'string' ? payload.msg.slice(0, 500) : ''
+  if (response.statusCode < 200 || response.statusCode >= 300 || (code !== undefined && code !== 200)) {
+    const status = `HTTP ${response.statusCode}${code !== undefined ? `，业务码 ${code}` : ''}`
+    const detail = message || (response.data.trim() ? '服务返回了无法识别的错误内容' : '服务器响应内容为空')
+    throw new ApiError(`头像上传失败（${status}）\n${detail}`, code, response.statusCode)
+  }
+  if (!payload) {
+    throw new ApiError(`上传服务返回内容异常（HTTP ${response.statusCode}，${response.data.trim() ? '非预期响应格式' : '响应内容为空'}）`, undefined, response.statusCode)
+  }
+  return unwrapResponse(payload, response.statusCode, session)
 }
