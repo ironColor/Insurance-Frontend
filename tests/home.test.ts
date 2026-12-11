@@ -3,11 +3,13 @@ import { beforeEach, test } from 'node:test'
 import Taro from '@tarojs/taro'
 import * as home from '../src/services/home'
 import * as product from '../src/services/product'
+import * as productDocument from '../src/services/product-document'
 import * as entry from '../src/services/product-entry'
 import * as session from '../src/services/session'
 import { loadSourceModule } from './source-module'
 
 const bannerId = '9223372036854775806'
+const bannerLink = 'https://example.com/campaign?region=a%26b#details'
 const listId = '123'
 const base = 'https://www.zfxbaoxian.com/prod-api/wxmini'
 type Request = { url: string; method: string; data?: { pageNum?: number }; header: Record<string, string> }
@@ -52,7 +54,8 @@ function hooks() {
   }
   return { react, render<T>(fn: () => T): T { cursor = 0; effects = []; const result = fn(); mounted = true; effects.forEach(effect => effect()); return result } }
 }
-type Element = { type: string; props: { children?: unknown; className?: string; onClick?: () => void } }
+type Element = { type: string; props: { children?: unknown; className?: string; onClick?: () => void; src?: string; onError?: () => void } }
+const jsx = (type: string, props: Element['props']): Element => ({ type, props })
 function findAll(node: unknown, className: string): Element[] {
   if (Array.isArray(node)) return node.flatMap(child => findAll(child, className))
   if (!node || typeof node !== 'object' || !('props' in node)) return []
@@ -61,7 +64,6 @@ function findAll(node: unknown, className: string): Element[] {
 }
 function homePage() {
   const h = hooks()
-  const jsx = (type: string, props: Element['props']) => ({ type, props })
   const page = loadSourceModule<{ default(): Element }>('src/pages/home/index.tsx', {
     react: h.react, 'react/jsx-runtime': { jsx, jsxs: jsx }, '@tarojs/taro': Taro,
     '@tarojs/components': { Button: 'Button', Image: 'Image', ScrollView: 'ScrollView', Swiper: 'Swiper', SwiperItem: 'SwiperItem', Text: 'Text', View: 'View' },
@@ -70,12 +72,27 @@ function homePage() {
   })
   return () => h.render(page.default)
 }
+function webPage(params: Record<string, string>) {
+  const h = hooks()
+  const { default: page } = loadSourceModule<{ default(): Element }>('src/pages/product-document/index.tsx', {
+    react: h.react, 'react/jsx-runtime': { jsx, jsxs: jsx },
+    '@tarojs/taro': { ...Taro, useRouter: () => ({ params }), useUnload: () => {}, setNavigationBarTitle: async () => {} },
+    '@tarojs/components': { Button: 'Button', Text: 'Text', View: 'View', WebView: 'WebView' },
+    '../../services/product-document': productDocument, './index.css': {}
+  })
+  return () => h.render(page)
+}
 function homepageResponse(req: Request) {
-  if (req.url === `${base}/home/bannerList`) return { statusCode: 200, data: `{"code":200,"data":[{"bannerId":1,"productId":${bannerId},"linkUrl":"https://example.com/"},{"bannerId":2}]}` }
+  if (req.url === `${base}/home/bannerList`) return { statusCode: 200, data: `{"code":200,"data":[
+    {"bannerId":1,"productId":${bannerId},"linkUrl":"https://example.com/"},
+    {"bannerId":2,"productId":456},
+    {"bannerId":3,"productId":null,"linkUrl":" ${bannerLink} "},
+    {"bannerId":4}
+  ]}` }
   if (req.url === `${base}/home/companyList`) return ok({ code: 200, data: [] })
   throw Error('意外的测试请求: ' + req.url)
 }
-test('卡片使用 productList，点击独立 Banner 按其绑定 ID 加载介绍页；没有关联时不跳转', async () => {
+test('首页横幅优先打开关联产品，仅配置跳转页面时打开网页，两项均空时不跳转', async () => {
   let detailReads = 0
   Object.assign(Taro, { request: async (req: Request) => {
     if (req.url === `${base}/home/productList`) return ok({ code: 200, rows: [{ productId: listId, productName: '列表专属产品' }], total: 1 })
@@ -88,9 +105,20 @@ test('卡片使用 productList，点击独立 Banner 按其绑定 ID 加载介�
   const render = homePage(); render(); await settle(); const tree = render()
   const cards = findAll(tree, 'product-card'); assert.equal(cards.length, 1)
   cards[0].props.onClick!()
-  const banners = findAll(tree, 'hero-banner-image'); banners[0].props.onClick!(); banners[1].props.onClick!()
-  assert.deepEqual(navigations, [`/pages/index/index?productId=${listId}`, `/pages/index/index?productId=${bannerId}`])
+  const banners = findAll(tree, 'hero-banner-image')
+  assert.equal(banners.length, 4)
+  for (const banner of banners) banner.props.onClick!()
+  assert.deepEqual(navigations, [
+    `/pages/index/index?productId=${listId}`,
+    `/pages/index/index?productId=${bannerId}`,
+    '/pages/index/index?productId=456',
+    `/pages/product-document/index?source=banner&url=${encodeURIComponent(bannerLink)}&title=${encodeURIComponent('网页')}`
+  ])
   assert.deepEqual(notices, ['该产品暂不可用，请选择其他产品'])
+  const webTarget = new URL(navigations[3], 'https://local.invalid')
+  const webView = webPage(Object.fromEntries(webTarget.searchParams))()
+  assert.equal(webView.type, 'WebView')
+  assert.equal(webView.props.src, bannerLink)
   const target = new URL(navigations[1], 'https://local.invalid')
   const h = hooks()
   const { useProductConfig } = loadSourceModule<typeof import('../src/hooks/use-product')>('src/hooks/use-product.ts', {
@@ -117,6 +145,46 @@ test('热门产品失败时 Banner 仍能点击；重试和加载更多保留服
   assert.deepEqual(pages, [1, 1, 2]); const cards = findAll(tree, 'product-card'); assert.equal(cards.length, 11)
   cards[10].props.onClick!(); assert.equal(navigations[1], '/pages/index/index?productId=11')
   assert.equal(findAll(tree, 'home-products-more').length, 0)
+})
+
+test('合作公司卡片打开后台配置的网页，空地址不跳转，加载失败时可复制原链接', async () => {
+  const companyUrl = 'https://example.com/%E4%B8%AD?ref=a%26b&campaign=home#coverage'
+  const companyName = '示例保险'
+  const copied: string[] = []
+  Object.assign(Taro, {
+    request: async (req: Request) => {
+      if (req.url === `${base}/home/companyList`) return ok({ code: 200, data: [
+        { insCompanyId: 1, companyName, linkUrl: ` ${companyUrl} ` },
+        { insCompanyId: 2, linkUrl: null },
+        { insCompanyId: 3, linkUrl: '   ' }
+      ] })
+      if (req.url === `${base}/home/productList`) return ok({ code: 200, rows: [], total: 0 })
+      return homepageResponse(req)
+    },
+    setClipboardData: async ({ data }: { data: string }) => { copied.push(data) }
+  })
+  const render = homePage()
+  render()
+  await settle()
+  const cards = findAll(render(), 'partner-item')
+  assert.equal(cards.length, 3)
+  assert.equal(cards[1].props.onClick, undefined)
+  assert.equal(cards[2].props.onClick, undefined)
+  cards[0].props.onClick!()
+
+  const query = `source=company&url=${encodeURIComponent(companyUrl)}&title=${encodeURIComponent(companyName)}`
+  assert.deepEqual(navigations, [`/pages/product-document/index?${query}`])
+  const renderWebPage = webPage({ source: 'company', url: encodeURIComponent(companyUrl), title: encodeURIComponent(companyName) })
+  const webView = renderWebPage()
+  assert.equal(webView.type, 'WebView')
+  assert.equal(webView.props.src, companyUrl)
+  webView.props.onError!()
+  const fallback = renderWebPage()
+  findAll(fallback, 'ui-secondary-button')[0].props.onClick!()
+  await settle()
+  assert.deepEqual(copied, [companyUrl])
+  findAll(fallback, 'ui-primary-button')[0].props.onClick!()
+  assert.equal(renderWebPage().props.src, companyUrl)
 })
 
 

@@ -17,6 +17,76 @@
   height: calc(env(safe-area-inset-top) + 22px);
 }
 
+.intro-navigation-row {
+  display: flex;
+  align-items: center;
+  padding-left: 16px;
+  box-sizing: border-box;
+}
+
+.intro-navigation-row .location-bar {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  padding-right: 16px;
+}
+
+.intro-navigation-row .location-mark {
+  flex-shrink: 0;
+  width: 26px;
+  height: 26px;
+  margin-right: 12px;
+  border-width: 2px;
+}
+
+.intro-navigation-row .location-dot {
+  width: 7px;
+  height: 7px;
+}
+
+.intro-navigation-row .location-name {
+  min-width: 0;
+  color: #667b8f;
+  font-size: 26px;
+  font-weight: 400;
+}
+
+.intro-home-button {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 132px;
+  height: 60px;
+  margin: 0;
+  padding: 0;
+  color: #347faa;
+  border: 1px solid #deedf6;
+  border-radius: 30px;
+  background: #f6fbff;
+}
+
+.intro-home-button::after {
+  border: 0;
+}
+
+.intro-home-icon {
+  display: block;
+  width: 30px;
+  height: 30px;
+}
+
+.intro-home-label {
+  font-size: 25px;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.intro-home-button-pressed {
+  background: #e8f4fc;
+}
+
 .location-bar {
   display: flex;
   align-items: center;

@@ -92,6 +92,7 @@ function documents(value: unknown, label: string): ProductDocument[] {
       title: text(item.name),
       content: content ? [content] : [],
       contentType,
+      fileName: contentType === 'file' ? text(item.fileName) : undefined,
       url: contentType === 'link' ? mediaUrl(item.contentUrl) : contentType === 'file' ? mediaUrl(item.filePath) : undefined,
       readRule: readRule(item),
       important: item.isForceRead === '0' || item.isForceRead === 0 || item.isForceRead === false

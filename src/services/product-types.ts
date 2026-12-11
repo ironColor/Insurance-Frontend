@@ -61,6 +61,7 @@ export type ProductDocument = {
   content: string[]
   contentType: 'text' | 'link' | 'file'
   url?: string
+  fileName?: string
   readRule?: ProductReadRule
   important?: boolean
 }

@@ -1,0 +1,89 @@
+.product-documents {
+  overflow: hidden;
+  border: 1px solid #e6edf3;
+  border-radius: 24px;
+  background: #fff;
+}
+
+.product-document-tabs {
+  width: 100%;
+  border-bottom: 1px solid #e8edf3;
+  background: #f8fafc;
+  white-space: nowrap;
+}
+
+.product-document-tabs-track {
+  display: inline-flex;
+  vertical-align: top;
+}
+
+.product-document-tab {
+  flex: 0 0 auto;
+  margin: 0;
+  padding: 28px 26px 24px;
+  border: 0;
+  border-bottom: 5px solid transparent;
+  border-radius: 0;
+  color: #758395;
+  background: transparent;
+  font-size: 26px;
+  font-weight: 500;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.product-document-tab::after {
+  border: 0;
+}
+
+.product-document-tab-active {
+  border-bottom-color: #be9a50;
+  color: #243b55;
+  font-weight: 700;
+}
+
+.product-document-content {
+  padding: 30px 28px;
+  overflow-wrap: anywhere;
+}
+
+.product-document-text {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  color: #607187;
+  font-size: 25px;
+  line-height: 1.9;
+}
+
+.product-document-text + .product-document-text {
+  margin-top: 20px;
+}
+
+.product-document-empty {
+  display: block;
+  color: #8391a2;
+  font-size: 23px;
+  line-height: 1.6;
+}
+
+.product-document-open {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  color: #2b88c5;
+  background: transparent;
+  font-size: 26px;
+  line-height: 1.8;
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.product-document-open::after {
+  border: 0;
+}

@@ -206,15 +206,16 @@ function renderOrderPage(path, modules) {
     useRef(initial) { const i = cursor++; if (!(i in slots)) slots[i] = { current: initial }; return slots[i] }
   }
   const jsx = (type, props) => ({ type, props })
+  const taro = { ...modules['@tarojs/taro'], useDidShow: fn => { didShow = fn } }
   const Page = load(path, {
     react, 'react/jsx-runtime': { jsx, jsxs: jsx, Fragment: 'Fragment' },
     '@tarojs/components': { View: 'View', Text: 'Text', Input: 'Input', Button: 'Button' },
     '../../hooks/use-order-lifecycle': { useOrderLifecycle: () => ({ capture: () => () => true }) },
     './index.css': {}, ...modules,
-    '@tarojs/taro': { ...modules['@tarojs/taro'], useDidShow: fn => { didShow = fn } }
+    '@tarojs/taro': taro
   }).default
   const render = () => { cursor = 0; return Page() }
-  return { render, show: () => didShow() }
+  return { render, show: () => didShow(), react, taro }
 }
 const orderFiltersFixture = () => [{ key: 'all', label: '全部', value: '' }, { key: 'pending', label: '待支付', value: 'NOTPAY' }, { key: 'success', label: '支付成功', value: 'SUCCESS' }, { key: 'failed', label: '支付失败', value: 'TEST_FAILED' }]
 function ordersPageSetup() {
@@ -501,6 +502,47 @@ test('退款申请：原因单选与须知确认后才可提交，切换选项�
   buttons().find(n => /本人已阅读并清楚知晓/.test(pageText(n))).props.onClick()
   assert.equal(submit().props.disabled, true); assert.equal(submitted, 0)
 })
+for (const leavePage of [false, true]) test(`退款申请：后端校验失败${leavePage ? '时已离开页面不弹窗' : '时弹窗展示原文并保留页面提示'}`, async () => {
+  const modals = []
+  let active = true
+  let finishCount = 0
+  let redirects = 0
+  const order = { orderNo: 'DEMO1', orderStatus: 'PAID', payAmount: '160.00' }
+  const page = renderOrderPage('src/pages/refund-apply/index.tsx', {
+    '@tarojs/taro': {
+      showModal: async options => { modals.push(options); return { confirm: true } },
+      redirectTo: async () => { redirects++ }
+    },
+    '../../hooks/use-order': { useOrder: () => ({ order, loading: false, error: '', isCurrent: () => active }) },
+    '../../services/order': {
+      fetchDictionary: async () => [{ dictLabel: '其他', dictValue: 'other' }],
+      fetchOrder: async () => order,
+      money: value => `¥${value}`,
+      message: error => error.message,
+      applyRefund: async () => { if (leavePage) active = false; throw new Error('保单已生效，不允许退款') }
+    },
+    '../../services/order-safety': {
+      orderActionBlockReason: () => '', pendingBlockReason: () => '',
+      beginOrderAction: () => () => { finishCount++ }
+    }
+  })
+  const buttons = () => pageNodes(page.render()).filter(node => node.type === 'Button')
+  page.render(); page.show(); await tick()
+  buttons().find(node => pageText(node) === '其他').props.onClick()
+  buttons().find(node => /本人已阅读并清楚知晓/.test(pageText(node))).props.onClick()
+  await buttons().find(node => pageText(node) === '提交退保退款申请').props.onClick()
+  assert.equal(finishCount, 1)
+  assert.equal(redirects, 0)
+  assert.equal(modals.length, leavePage ? 1 : 2)
+  if (!leavePage) {
+    assert.equal(modals[1].title, '退款申请提示')
+    assert.equal(modals[1].content, '保单已生效，不允许退款')
+    assert.equal(modals[1].showCancel, false)
+    assert.equal(modals[1].confirmText, '我知道了')
+    assert.match(pageText(page.render()), /保单已生效，不允许退款/)
+    assert.equal(buttons().find(node => pageText(node) === '提交退保退款申请').props.loading, false)
+  }
+})
 test('退款申请：加载时仅显示等待状态，失败后显示重新查询按钮', () => {
   let state = { order: null, loading: true, error: '', reload() {} }
   const page = renderOrderPage('src/pages/refund-apply/index.tsx', {
@@ -528,6 +570,46 @@ test('退款详情：仅退款成功记录显示已完成，处理中和未知�
   assert.equal(service.refundPresentation({ refundStatus: 'NEW_STATUS' }).tone, 'neutral')
   assert.doesNotMatch(service.refundPresentation({ refundStatus: 'NEW_STATUS' }).description, /已完成|已到账/)
   assert.equal(service.refundPresentation().title, '暂无退款记录')
+})
+
+test('退款详情：原页重新查询订单，失败可重试并显示退款完成时间', async () => {
+  const { calls, order, response } = setup()
+  let useOrder
+  const page = renderOrderPage('src/pages/refund-status/index.tsx', {
+    '../../hooks/use-order': { useOrder: options => useOrder(options) },
+    '../../services/order': order,
+    '../../services/order-detail': load('src/services/order-detail.ts', { './json': load('src/services/json.ts', {}) }),
+    '../../services/refund-detail': load('src/services/refund-detail.ts', { './order': order })
+  })
+  useOrder = load('src/hooks/use-order.ts', {
+    react: page.react,
+    '@tarojs/taro': { ...page.taro, useRouter: () => ({ params: { orderNo: 'O1' } }), useDidHide() {}, useUnload() {} },
+    '../services/order': { ...order, loadOrderDictionaries: async () => {}, loadRefundDictionaries: async () => {} },
+    '../services/order-safety': safetySetup().safety,
+    './use-order-lifecycle': { useOrderLifecycle: () => ({ capture: () => () => true }) },
+    '../services/order-field-labels': { fetchOrderFieldLabels: async () => [] }
+  }).useOrder
+  const orderResponse = record => response({ statusCode: 200, data: { code: 200, data: { orderNo: 'O1', refundList: [record] } } })
+  const refresh = () => pageNodes(page.render()).find(node => node.type === 'Button' && pageText(node) === '重新查询结果')
+
+  orderResponse({ refundStatus: 'PROCESSING', refundAmount: 12 })
+  page.render(); page.show(); await tick()
+  assert.match(pageText(page.render()), /退款处理中/)
+  assert.equal(refresh().props.disabled, false)
+
+  response({ statusCode: 200, data: { code: 500, msg: '测试查询失败' } })
+  const pending = refresh().props.onClick()
+  assert.match(pageText(page.render()), /正在查询退款详情/)
+  await pending
+  assert.match(pageText(page.render()), /测试查询失败/)
+
+  orderResponse({ refundStatus: 'SUCCESS', refundAmount: 12, refundTime: '2026-12-01 10:00:00' })
+  await refresh().props.onClick()
+  const completed = page.render()
+  assert.match(pageText(completed), /退款已完成/)
+  assert.equal(pageNodes(completed).find(node => node.props.label === '完成时间')?.props.value, '2026-12-01 10:00:00')
+  assert.equal(calls.length, 3)
+  assert.ok(calls.every(call => call.method === 'GET' && call.url.endsWith('/order/getOrderByOrderNo/O1')))
 })
 
 test('订单列表：按状态保留支付和退款入口，详情页改版后交易流程仍可进入', async () => {

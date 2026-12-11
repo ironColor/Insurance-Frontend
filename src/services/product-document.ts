@@ -21,19 +21,30 @@ export async function copyDocumentUrl(url: string): Promise<void> {
   await Taro.showToast({ title: '链接已复制，可在浏览器中打开', icon: 'none' })
 }
 
+function resourceUrl(document: ProductDocument): string {
+  // 仅升级已知支持 HTTPS 的自有资源域名，保留文件路径及查询参数。
+  return (document.url || '').trim().replace(/^http:\/\/(www\.zfxbaoxian\.com|isms-cloud\.oss-cn-beijing\.aliyuncs\.com)(?=[/?#]|$)/i, 'https://$1')
+}
+
+export function getDocumentImageUrl(document: ProductDocument): string | null {
+  const url = validDocumentUrl(resourceUrl(document))
+  return document.contentType === 'file' && url && /\.(?:png|jpe?g|webp|gif)(?:[?#]|$)/i.test(url) ? url : null
+}
+
 /** 文本由页面使用 RichText 展示，远程链接和附件交由微信的对应能力打开。 */
 export async function openProductDocument(document: ProductDocument): Promise<void> {
-  if (document.url && /^http:\/\/[^\s/?#]+(?:[/?#][^\s]*)?$/i.test(document.url)) {
+  const documentUrl = resourceUrl(document)
+  if (/^http:\/\/[^\s/?#]+(?:[/?#][^\s]*)?$/i.test(documentUrl)) {
     const result = await Taro.showModal({
       title: '请在浏览器中查看',
       content: '该协议链接暂不支持在小程序内打开，可复制链接到浏览器中查看。',
       confirmText: '复制链接',
       cancelText: '稍后再试'
     })
-    if (result.confirm) await copyDocumentUrl(document.url)
+    if (result.confirm) await copyDocumentUrl(documentUrl)
     throw new Error('该协议尚未在小程序中完成阅读，请联系客服确认')
   }
-  const url = validDocumentUrl(document.url)
+  const url = validDocumentUrl(documentUrl)
   if (!url) {
     await Taro.showToast({ title: '协议链接无效，请联系客服', icon: 'none' })
     throw new Error('协议链接无效')
@@ -43,7 +54,12 @@ export async function openProductDocument(document: ProductDocument): Promise<vo
     try {
       const result = await Taro.downloadFile({ url, timeout: 60000 })
       if (result.statusCode !== 200) throw new Error('文件下载失败')
-      await Taro.openDocument({ filePath: result.tempFilePath, showMenu: true })
+      if (getDocumentImageUrl(document)) {
+        await Taro.previewImage({ current: result.tempFilePath, urls: [result.tempFilePath] })
+      } else {
+        const extension = url.split(/[?#]/)[0].match(/\.(docx?|xlsx?|pptx?|pdf)$/i)?.[1]?.toLowerCase() as Taro.openDocument.Option['fileType']
+        await Taro.openDocument({ filePath: result.tempFilePath, showMenu: true, ...(extension ? { fileType: extension } : {}) })
+      }
     } catch {
       Taro.hideLoading()
       const result = await Taro.showModal({ title: '文件暂时无法打开', content: '可复制文件链接，在浏览器中查看。', confirmText: '复制链接', cancelText: '稍后再试' })

@@ -15,14 +15,16 @@ function introPage(agreements: ProductDocument[], documents: ProductDocument[] =
   const config = { id: 'P', title: '测试产品', intro: { location: '部门不作为定位', media: { mode: 'images' }, agreements, documents } }
   const { default: Page } = loadSourceModule<{ default(): any }>('src/pages/index/index.tsx', {
     react: {
-      useState(value: unknown) { const idx = cursor++; if (!(idx in slots)) slots[idx] = value; return [slots[idx], (next: any) => { slots[idx] = typeof next === 'function' ? next(slots[idx]) : next }] },
+      useState(value: unknown) { const idx = cursor++; if (!(idx in slots)) slots[idx] = typeof value === 'function' ? value() : value; return [slots[idx], (next: any) => { slots[idx] = typeof next === 'function' ? next(slots[idx]) : next }] },
       useEffect(fn: () => void) { if (!mounted) effects.push(fn) }
     },
     'react/jsx-runtime': { jsx, jsxs: jsx },
-    '@tarojs/taro': { useDidShow(fn: () => void) { onShow = fn }, navigateTo: async ({ url }: { url: string }) => { calls.push(url) } },
+    '@tarojs/taro': { useDidShow(fn: () => void) { onShow = fn }, navigateTo: async ({ url }: { url: string }) => { calls.push(url) }, reLaunch: async ({ url }: { url: string }) => { calls.push(url) } },
     '@tarojs/components': Object.fromEntries('Button Image RichText ScrollView Swiper SwiperItem Text Video View'.split(' ').map(name => [name, name])),
     '../../hooks/use-product': { useProductConfig: () => ({ config }) },
     '../../components/current-region': 'CurrentRegion',
+    '../../assets/images/navigation-home.svg': 'navigation-home.svg',
+    '../../components/location-header': { getHeaderLayout: () => ({ statusBarHeight: 24, navigationHeight: 44, rightPadding: 105 }) },
     '../../services/default-product-agreements': defaults, '../../services/product-document': {}, '../../services/product-entry': { buildProductUrl: () => '/plan' }, './index.css': {}
   })
   const find = (name: string): any[] => {

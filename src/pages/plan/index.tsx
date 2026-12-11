@@ -16,7 +16,7 @@ import {
 
 import { useProductConfig } from '../../hooks/use-product'
 import { buildProductUrl } from '../../services/product-entry'
-import { openProductDocument } from '../../services/product-document'
+import ProductDocuments from '../../components/product-documents'
 
 import './index.css'
 
@@ -36,13 +36,10 @@ function PlanContent({ productConfig, shareUser }: { productConfig: ProductConfi
   const [selections, setSelections] = useState<SelectedPlanMap>(() => createDefaultSelections(productConfig))
   const [detail, setDetail] = useState<DetailState>(null)
   const [morePlans, setMorePlans] = useState<ProductItem | null>(null)
-  const [noticeDocumentId, setNoticeDocumentId] = useState<string | null>(null)
   const [feeVisible, setFeeVisible] = useState(false)
   const [insureConfirmVisible, setInsureConfirmVisible] = useState(false)
   const totalPremium = useMemo(() => calculatePremium(productConfig, selections), [productConfig, selections])
   const productDocuments = productConfig.intro.documents ?? []
-  const noticeDocument = productDocuments.find((document) => document.id === noticeDocumentId)
-
   const choosePlan = (product: ProductItem, planId: string) => {
     setSelections((current) => ({
       ...current,
@@ -127,14 +124,7 @@ function PlanContent({ productConfig, shareUser }: { productConfig: ProductConfi
           )
         })}
 
-        {productDocuments.length > 0 && <View className='notice-card' onClick={() => setNoticeDocumentId(productDocuments[0].id)}>
-          <View className='notice-icon'>!</View>
-          <View className='notice-copy'>
-            <Text className='notice-title'>投保须知</Text>
-            <Text className='notice-description'>查看本产品投保须知与阅读文件</Text>
-          </View>
-          <Text className='notice-arrow'>›</Text>
-        </View>}
+        {productDocuments.length > 0 && <ProductDocuments documents={productDocuments} />}
 
         {productConfig.servicePhone && <View className='service-line'>
           <Text>保险顾问服务热线：</Text>
@@ -213,38 +203,6 @@ function PlanContent({ productConfig, shareUser }: { productConfig: ProductConfi
         </View>
       )}
 
-      {noticeDocument && (
-        <View className='sheet-mask' onClick={() => setNoticeDocumentId(null)}>
-          <View className='detail-sheet detail-sheet-scrollable notice-sheet' onClick={(event) => event.stopPropagation()}>
-            <View className='sheet-header'>
-              <Text className='sheet-title'>投保须知</Text>
-              <View className='sheet-close' onClick={() => setNoticeDocumentId(null)}>×</View>
-            </View>
-            {productDocuments.length > 1 && (
-              <ScrollView className='notice-tabs' scrollX>
-                <View className='notice-tabs-track'>
-                  {productDocuments.map((document) => (
-                    <Button
-                      key={document.id}
-                      className={`notice-tab${document.id === noticeDocument.id ? ' notice-tab-active' : ''}`}
-                      onClick={() => setNoticeDocumentId(document.id)}
-                    >
-                      {document.title}
-                    </Button>
-                  ))}
-                </View>
-              </ScrollView>
-            )}
-            <ScrollView key={noticeDocument.id} className='sheet-content' scrollY>
-              <Text className='notice-section-title'>{noticeDocument.title}</Text>
-              {noticeDocument.contentType === 'text'
-                ? noticeDocument.content.map((content, index) => <RichText className='notice-paragraph' key={index} nodes={content} />)
-                : <Button className='ui-secondary-button' hoverClass='ui-button-hover' onClick={() => void openProductDocument(noticeDocument).catch(() => undefined)}>查看文件</Button>}
-            </ScrollView>
-            <Button className='sheet-button' onClick={() => setNoticeDocumentId(null)}>我知道了</Button>
-          </View>
-        </View>
-      )}
     </View>
   )
 }

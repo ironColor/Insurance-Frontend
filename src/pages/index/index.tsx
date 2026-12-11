@@ -3,6 +3,8 @@ import Taro, { useDidShow } from '@tarojs/taro'
 import { useEffect, useState } from 'react'
 
 import CurrentRegion from '../../components/current-region'
+import { getHeaderLayout } from '../../components/location-header'
+import navigationHome from '../../assets/images/navigation-home.svg'
 import { useProductConfig } from '../../hooks/use-product'
 import { defaultProductAgreements } from '../../services/default-product-agreements'
 import type { ProductDocument } from '../../services/product'
@@ -16,6 +18,7 @@ export default function ProductIntroPage() {
   const [agreementAccepted, setAgreementAccepted] = useState(false)
   const [activeAgreement, setActiveAgreement] = useState<ProductDocument | null>(null)
   const [videoFailed, setVideoFailed] = useState(false)
+  const [headerLayout] = useState(getHeaderLayout)
   useDidShow(() => setAgreementAccepted(false))
   useEffect(() => {
     setVideoFailed(false)
@@ -67,8 +70,14 @@ export default function ProductIntroPage() {
   return (
     <View className='product-intro-page'>
       <View className='custom-navigation'>
-        <View className='navigation-safe-area' />
-        <CurrentRegion />
+        <View className='navigation-safe-area' style={{ height: `${headerLayout.statusBarHeight}px` }} />
+        <View className='intro-navigation-row' style={{ height: `${headerLayout.navigationHeight}px`, paddingRight: `${headerLayout.rightPadding}px` }}>
+          <Button className='intro-home-button' hoverClass='intro-home-button-pressed' ariaLabel='返回首页' onClick={() => Taro.reLaunch({ url: '/pages/home/index' })}>
+            <Image className='intro-home-icon' src={navigationHome} mode='aspectFit' />
+            <Text className='intro-home-label'>首页</Text>
+          </Button>
+          <CurrentRegion />
+        </View>
       </View>
 
       <View className='page-content'>
@@ -152,7 +161,7 @@ export default function ProductIntroPage() {
           </View>
         </View>
         <Button className={`start-button ${agreementAccepted ? 'start-button-enabled' : ''}`} disabled={!agreementAccepted} onClick={startInsuring}>开始投保</Button>
-        {pageConfig.companySlogan && <Text className='company-slogan'>{pageConfig.companySlogan}</Text>}
+        <Text className='company-slogan'>诚安达保险公司为您的孩子提供安心保障</Text>
       </View>
 
       {activeAgreement && (
