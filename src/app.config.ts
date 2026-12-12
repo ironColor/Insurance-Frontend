@@ -7,7 +7,6 @@ export default defineAppConfig({
     'pages/avatar/index',
     'pages/index/index',
     'pages/product-document/index',
-    'pages/plan/index',
     'pages/insure/index',
     'pages/order-confirm/index',
     'pages/payment/index',
@@ -18,6 +17,7 @@ export default defineAppConfig({
     'pages/refund-status/index',
     'pages/qr-expired/index'
   ],
+  subPackages: [{ root: 'pages/plan', pages: ['index'] }],
   lazyCodeLoading: 'requiredComponents',
   networkTimeout: {
     request: 60000,

@@ -90,6 +90,7 @@ function documents(value: unknown, label: string): ProductDocument[] {
     return {
       id: identity(item, 'docId', label, ids),
       title: text(item.name),
+      agreementType: text(item.agreementType).trim() || undefined,
       content: content ? [content] : [],
       contentType,
       fileName: contentType === 'file' ? text(item.fileName) : undefined,
@@ -359,7 +360,7 @@ function isReadRule(value: unknown): boolean {
 }
 
 function isDocument(value: unknown): boolean {
-  return record(value) && typeof value.id === 'string' && Boolean(value.id) && typeof value.title === 'string' && strings(value.content) && ['text', 'link', 'file'].includes(text(value.contentType)) && optionalString(value.url) && optionalBoolean(value.important) && (value.readRule === undefined || isReadRule(value.readRule))
+  return record(value) && typeof value.id === 'string' && Boolean(value.id) && typeof value.title === 'string' && optionalString(value.agreementType) && strings(value.content) && ['text', 'link', 'file'].includes(text(value.contentType)) && optionalString(value.url) && optionalBoolean(value.important) && (value.readRule === undefined || isReadRule(value.readRule))
 }
 
 function isPlan(value: unknown): boolean {

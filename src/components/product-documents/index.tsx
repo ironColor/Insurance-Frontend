@@ -1,58 +1,86 @@
 import { Button, RichText, ScrollView, Text, View } from '@tarojs/components'
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
+import { fetchDictionary } from '../../services/api'
+import { getDocumentImageUrl, getDocumentPdfUrl, openProductDocument } from '../../services/product-document'
 import type { ProductDocument } from '../../services/product-types'
-import { openProductDocument } from '../../services/product-document'
+import ProductFilePreview from './file-preview'
 
 import './index.css'
 
 export default function ProductDocuments({ documents }: { documents: ProductDocument[] }) {
   const [selectedId, setSelectedId] = useState(documents[0]?.id || '')
-  const [openingId, setOpeningId] = useState<string | null>(null)
-  const opening = useRef(false)
+  const [typeLabels, setTypeLabels] = useState<ReadonlyMap<string, string>>()
+  const [previewDocument, setPreviewDocument] = useState<ProductDocument | null>(null)
+  const [openingLinkId, setOpeningLinkId] = useState<string | null>(null)
+  const openingLink = useRef(false)
+  const hasDocumentTypes = documents.some(document => document.agreementType)
+
+  useEffect(() => {
+    if (!hasDocumentTypes) return
+    let active = true
+    void fetchDictionary('pro_agreement_type').then(rows => {
+      if (active) setTypeLabels(new Map(rows.map(row => [row.dictValue, row.dictLabel])))
+    }).catch(() => {
+      // 字典暂不可用时仍可查看正文或打开文件。
+    })
+    return () => { active = false }
+  }, [hasDocumentTypes])
+
   const selected = documents.find(document => document.id === selectedId) || documents[0]
   if (!selected) return null
 
-  const preview = async (document: ProductDocument) => {
-    if (opening.current) return
-    opening.current = true
-    setOpeningId(document.id)
+  const openDocument = async (document: ProductDocument) => {
+    if (openingLink.current) return
+    if (document.contentType === 'file' || getDocumentPdfUrl(document) || getDocumentImageUrl(document)) {
+      setPreviewDocument(document)
+      return
+    }
+
+    openingLink.current = true
+    setOpeningLinkId(document.id)
     try {
       await openProductDocument(document)
     } catch {
-      // 打开服务已提示失败，保留文件名供再次点击。
+      // 网页服务会显示打开失败状态，返回后仍可重试。
     } finally {
-      opening.current = false
-      setOpeningId(null)
+      openingLink.current = false
+      setOpeningLinkId(null)
     }
   }
 
   return (
-    <View className='product-documents'>
-      <ScrollView className='product-document-tabs' scrollX scrollIntoView={`product-document-tab-${documents.indexOf(selected)}`} scrollWithAnimation>
-        <View className='product-document-tabs-track'>
-          {documents.map((document, index) => (
-            <Button
-              id={`product-document-tab-${index}`}
-              key={document.id}
-              className={`product-document-tab${document.id === selected.id ? ' product-document-tab-active' : ''}`}
-              ariaLabel={document.title}
-              onClick={() => setSelectedId(document.id)}
-            >{document.title}</Button>
-          ))}
+    <>
+      <View className='product-documents'>
+        <ScrollView className='product-document-tabs' scrollX scrollIntoView={`product-document-tab-${documents.indexOf(selected)}`} scrollWithAnimation>
+          <View className='product-document-tabs-track'>
+            {documents.map((document, index) => {
+              const label = typeLabels?.get(document.agreementType ?? '') || '产品文件'
+              return (
+                <Button
+                  id={`product-document-tab-${index}`}
+                  key={document.id}
+                  className={`product-document-tab${document.id === selected.id ? ' product-document-tab-active' : ''}`}
+                  ariaLabel={label}
+                  onClick={() => setSelectedId(document.id)}
+                >{label}</Button>
+              )
+            })}
+          </View>
+        </ScrollView>
+        <View key={selected.id} className='product-document-content'>
+          {selected.contentType === 'text' ? (
+            selected.content.length
+              ? selected.content.map((content, index) => <RichText key={index} className='product-document-text' nodes={content} />)
+              : <Text className='product-document-empty'>暂无内容</Text>
+          ) : (
+            <Button className='product-document-open' loading={openingLinkId === selected.id} disabled={openingLinkId !== null} onClick={() => void openDocument(selected)}>
+              {selected.fileName || selected.title}
+            </Button>
+          )}
         </View>
-      </ScrollView>
-      <View key={selected.id} className='product-document-content'>
-        {selected.contentType === 'text' ? (
-          selected.content.length
-            ? selected.content.map((content, index) => <RichText key={index} className='product-document-text' nodes={content} />)
-            : <Text className='product-document-empty'>暂无内容</Text>
-        ) : (
-          <Button className='product-document-open' loading={openingId === selected.id} disabled={openingId !== null} onClick={() => void preview(selected)}>
-            {selected.fileName || selected.title}
-          </Button>
-        )}
       </View>
-    </View>
+      {previewDocument && <ProductFilePreview key={previewDocument.id} document={previewDocument} onClose={() => setPreviewDocument(null)} />}
+    </>
   )
 }

@@ -1,7 +1,41 @@
 import { defineConfig, type UserConfigExport } from '@tarojs/cli'
+import { readFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import { brotliCompressSync, constants } from 'node:zlib'
+import type { Plugin } from 'vite'
 
 import devConfig from './dev'
 import prodConfig from './prod'
+
+const pdfiumBinary = require.resolve('@embedpdf/pdfium/pdfium.wasm')
+const pdfiumBrowser = join(dirname(pdfiumBinary), 'index.browser.js')
+const pdfiumAsset = 'pages/plan/pdfium.wasm.br'
+let compressedPdfium: Buffer | undefined
+const pdfiumAssets: Plugin = {
+  name: 'pdfium-weapp-assets',
+  enforce: 'pre',
+  resolveId(id) {
+    if (id === '@embedpdf/pdfium') return pdfiumBrowser
+  },
+  transform(code, id) {
+    if (id !== pdfiumBrowser) return
+    // 小程序通过 WXWebAssembly 加载分包资源。保留 import.meta.url 会让 Rollup 在模块初始化时调用 require('url')。
+    return code
+      .replace("new URL('pdfium.wasm', import.meta.url).href", JSON.stringify(`/${pdfiumAsset}`))
+      .replace(/\bimport\.meta\.url\b/g, "''")
+  },
+  generateBundle(_options, bundle) {
+    if (Object.values(bundle).some(item => item.type === 'chunk' && /\brequire\(\s*['"](?:node:)?url['"]\s*\)/.test(item.code))) {
+      this.error('小程序构建产物包含 Node.js 的 url 模块，无法在微信运行。')
+    }
+    compressedPdfium ??= brotliCompressSync(readFileSync(pdfiumBinary), {
+      params: { [constants.BROTLI_PARAM_QUALITY]: 11 }
+    })
+    this.emitFile({ type: 'asset', fileName: pdfiumAsset, source: compressedPdfium })
+    const licenses = ['LICENSE', 'LICENSE.pdfium'].map(name => readFileSync(join(dirname(pdfiumBinary), '..', name), 'utf8'))
+    this.emitFile({ type: 'asset', fileName: 'pages/plan/pdfium.LICENSE.txt', source: licenses.join('\n\n') })
+  }
+}
 
 const config: UserConfigExport<'vite'> = {
   projectName: 'insurance-mini-program',
@@ -18,6 +52,7 @@ const config: UserConfigExport<'vite'> = {
   framework: 'react',
   compiler: {
     type: 'vite',
+    vitePlugins: [pdfiumAssets],
     prebundle: {
       enable: false
     }

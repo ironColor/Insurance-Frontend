@@ -1,5 +1,7 @@
 import Taro from '@tarojs/taro'
-import { apiRequest, ApiResponse } from './api'
+import { apiRequest, ApiResponse, DictItem, fetchDictionary as requestDictionary } from './api'
+
+export type { DictItem } from './api'
 
 export type RefundRecord = { refundNo?: string; refundStatus?: string; refundAmount?: number | string; refundTime?: string; createTime?: string; refundReason?: string; refundChannel?: number | string; errorMsg?: string; remark?: string }
 export type ServerOrder = {
@@ -21,12 +23,9 @@ export function amountYuan(value: unknown): number {
   return amount
 }
 export const money = (value: unknown) => { try { return `¥${amountYuan(value).toFixed(2)}` } catch { return '待确认' } }
-export type DictItem = { dictLabel: string; dictValue: string; status?: string }
 const dictionaries: Record<string, DictItem[]> = {}
 export async function fetchDictionary(type: string): Promise<DictItem[]> {
-  const rows = await apiRequest<DictItem[]>(`/common/dict/data/type/${encodeURIComponent(type)}`, 'GET')
-  if (!Array.isArray(rows) || rows.some(row => typeof row.dictLabel !== 'string' || typeof row.dictValue !== 'string')) throw new Error('字典返回格式异常，请重试')
-  const enabled = rows.filter(row => row.status !== '1')
+  const enabled = await requestDictionary(type)
   dictionaries[type] = enabled
   return enabled
 }

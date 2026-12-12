@@ -7,6 +7,7 @@ import { getErrorDetail } from './avatar'
 export const API_BASE_URL = 'https://www.zfxbaoxian.com/prod-api/wxmini'
 
 export type ApiResponse<T> = { code?: number; msg?: string; data?: T }
+export type DictItem = { dictLabel: string; dictValue: string; status?: string }
 
 export class ApiError extends Error {
   constructor(message: string, public code?: number, public statusCode?: number) {
@@ -85,6 +86,12 @@ export async function apiRequest<T>(path: string, method: 'GET' | 'POST' | 'PUT'
     return body as T
   }
   return unwrapResponse(body, response.statusCode, session)
+}
+
+export async function fetchDictionary(type: string): Promise<DictItem[]> {
+  const rows = await apiRequest<DictItem[]>(`/common/dict/data/type/${encodeURIComponent(type)}`, 'GET')
+  if (!Array.isArray(rows) || rows.some(row => typeof row?.dictLabel !== 'string' || typeof row.dictValue !== 'string')) throw new Error('字典返回格式异常，请重试')
+  return rows.filter(row => row.status !== '1')
 }
 
 export async function apiUpload<T>(path: string, filePath: string): Promise<T> {

@@ -9,11 +9,14 @@ function load(file, modules) {
   vm.runInNewContext(ts.transpileModule(fs.readFileSync(file, 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020, esModuleInterop: true, jsx: ts.JsxEmit.ReactJSX } }).outputText, { exports, Error, require(name) { if (!(name in modules)) throw Error(`Unexpected dependency ${name}`); return modules[name] } })
   return exports
 }
+function loadApi(modules) {
+  return load('src/services/api.ts', { ...modules, './avatar': load('src/services/avatar.ts', { '@tarojs/taro': modules['@tarojs/taro'] }) })
+}
 function setup() {
   const calls = []; let response = { statusCode: 200, data: '{"code":200,"data":null}' }; let cleared = 0; let paymentError; let payment
   const taro = { request: async options => { calls.push(options); return response }, requestPayment: async options => { payment = options; if (paymentError) throw paymentError } }
   const json = load('src/services/json.ts', {})
-  const api = load('src/services/api.ts', { '@tarojs/taro': taro, './session': { getAuthSession: () => ({ token: 'token', headerName: 'Wx-Authorization' }), clearAuthSession: () => cleared++ }, './json': json })
+  const api = loadApi({ '@tarojs/taro': taro, './session': { getAuthSession: () => ({ token: 'token', headerName: 'Wx-Authorization' }), clearAuthSession: () => cleared++ }, './json': json })
   const order = load('src/services/order.ts', { '@tarojs/taro': taro, './api': api })
   return { api, order, calls, response: value => { response = value }, cleared: () => cleared, paymentError: value => { paymentError = value }, payment: () => payment }
 }
@@ -269,7 +272,7 @@ async function checkoutFixture(options = {}) {
       throw Error('意外请求：' + path)
     }
   }
-  const api = load('src/services/api.ts', { '@tarojs/taro': platform, './session': sessionModule, './json': load('src/services/json.ts', {}) })
+  const api = loadApi({ '@tarojs/taro': platform, './session': sessionModule, './json': load('src/services/json.ts', {}) })
   const order = load('src/services/order.ts', { '@tarojs/taro': platform, './api': api })
   const safety = load('src/services/order-safety.ts', { '@tarojs/taro': platform, './session': sessionModule })
   const lifecycle = safety.createLifecycleGuard()
@@ -429,7 +432,7 @@ test('网络超时：普通接口为 60 秒，支付前校验不传显式 timeou
   await s.api.apiRequest('/pay/prepay', 'POST', {})
   assert.equal(s.calls.at(-1).timeout, 60000)
   let uploadOptions
-  const api = load('src/services/api.ts', {
+  const api = loadApi({
     '@tarojs/taro': { uploadFile: async options => { uploadOptions = options; return { statusCode: 200, data: '{"code":200,"data":"ok"}' } } },
     './session': { getAuthSession: () => ({ token: 'test', headerName: 'Wx-Authorization' }) },
     './json': load('src/services/json.ts', {})
@@ -586,7 +589,8 @@ test('退款详情：原页重新查询订单，失败可重试并显示退款�
     '@tarojs/taro': { ...page.taro, useRouter: () => ({ params: { orderNo: 'O1' } }), useDidHide() {}, useUnload() {} },
     '../services/order': { ...order, loadOrderDictionaries: async () => {}, loadRefundDictionaries: async () => {} },
     '../services/order-safety': safetySetup().safety,
-    './use-order-lifecycle': { useOrderLifecycle: () => ({ capture: () => () => true }) },
+    '../services/session': { getAuthSession: () => ({ userId: 'user-1' }) },
+    './use-order-lifecycle': { useOrderLifecycle: () => ({ capture: () => () => true, capturePage: () => () => true }) },
     '../services/order-field-labels': { fetchOrderFieldLabels: async () => [] }
   }).useOrder
   const orderResponse = record => response({ statusCode: 200, data: { code: 200, data: { orderNo: 'O1', refundList: [record] } } })
@@ -621,10 +625,109 @@ test('订单列表：按状态保留支付和退款入口，详情页改版后�
   })
   page.render(); page.show(); await tick()
   const cards = pageNodes(page.render()).filter(n => n.props.className === 'order-card')
-  const actions = cards.map(card => pageNodes(card).filter(n => n.type === 'Button'))
+  const actions = cards.map(card => {
+    const footer = pageNodes(card).find(node => node.props.className === 'order-card-actions')
+    return pageNodes(footer).filter(node => node.type === 'Button')
+  })
   assert.deepEqual(actions.map(items => items.map(pageText)), [['继续支付', '查看详情'], ['申请退款', '查看详情'], ['退款详情', '查看详情'], ['查看详情']])
   for (const items of actions.slice(0, 3)) items[0].props.onClick()
-  assert.deepEqual(navigations, ['/pages/payment/index?orderNo=DEMO0', '/pages/refund-apply/index?orderNo=DEMO1', '/pages/refund-status/index?orderNo=DEMO2'])
+  assert.deepEqual(navigations, ['/pages/order-confirm/index?orderNo=DEMO0', '/pages/refund-apply/index?orderNo=DEMO1', '/pages/refund-status/index?orderNo=DEMO2'])
+})
+
+test('订单列表：复制对应卡片的完整订单号，写入失败时提示重试', async () => {
+  const page = ordersPageSetup()
+  const rows = [{ orderNo: 'DEMO01' }, { orderNo: 'DEMO/009007199254740993' }]
+  const copied = []
+  const toasts = []
+  page.taro.setClipboardData = async ({ data }) => { copied.push(data) }
+  page.taro.showToast = async ({ title }) => { toasts.push(title) }
+  page.render(); page.show()
+  page.calls[0].resolve({ rows, total: rows.length })
+  await tick()
+
+  const copyButtons = pageNodes(page.render()).filter(node => node.type === 'Button' && node.props.ariaLabel === '复制订单号')
+  assert.equal(copyButtons.length, rows.length)
+  for (const button of copyButtons) button.props.onClick()
+  await tick()
+  assert.deepEqual(copied, rows.map(row => row.orderNo))
+  assert.deepEqual(toasts, [])
+
+  page.taro.setClipboardData = async () => { throw new Error('剪贴板不可用') }
+  copyButtons[0].props.onClick()
+  await tick()
+  assert.deepEqual(toasts, ['订单号复制失败，请重试'])
+})
+
+test('确认订单：按原订单号查询快照，确认后进入原订单的支付页', async () => {
+  const { calls, order, response, cleared } = setup()
+  const orderNo = 'DEMO/9007199254740993'
+  const navigations = []
+  const params = { orderNo }
+  const safety = safetySetup().safety
+  let useOrder
+  const page = renderOrderPage('src/pages/order-confirm/index.tsx', {
+    '@tarojs/taro': {
+      useRouter: () => ({ params }),
+      navigateTo: async ({ url }) => { navigations.push(url) },
+      getStorageSync: () => { throw new Error('原订单确认页不应读取投保草稿') }
+    },
+    '../../hooks/use-order': { useOrder: options => useOrder(options) },
+    '../../services/order': order,
+    '../../services/order-detail': load('src/services/order-detail.ts', { './json': load('src/services/json.ts', {}) }),
+    '../../services/order-safety': safety,
+    '../../services/product': {},
+    '../../services/product-entry': { decodeEntryValue: value => value }
+  })
+  useOrder = load('src/hooks/use-order.ts', {
+    react: page.react,
+    '@tarojs/taro': { ...page.taro, useDidHide() {}, useUnload() {} },
+    '../services/order': { ...order, loadOrderDictionaries: async () => {} },
+    '../services/order-safety': safety,
+    '../services/session': { getAuthSession: () => cleared() ? null : { userId: 'user-1' } },
+    './use-order-lifecycle': { useOrderLifecycle: () => ({ capture: () => () => !cleared(), capturePage: () => () => true }) },
+    '../services/order-field-labels': { fetchOrderFieldLabels: async () => [] }
+  }).useOrder
+  const render = () => {
+    const route = page.render()
+    return route.type(route.props)
+  }
+  const setOrder = (orderStatus, payAmount = '0.01') => response({ statusCode: 200, data: { code: 200, data: {
+    orderNo, orderStatus, payAmount, totalAmount: 120,
+    orderData: JSON.stringify({
+      productName: '历史保障产品',
+      planGroupList: [{ groupName: '主险', insCompanyName: '承保公司示例', planList: [{ planName: '无忧版' }] }],
+      blockConfigList: [{ blockName: '被保险人', fieldConfig: { studentName: '测试学生' } }]
+    }),
+    fieldData: JSON.stringify([{ fieldName: 'studentName', fieldLabel: '学生姓名' }])
+  } } })
+  const click = (tree, label) => pageNodes(tree).find(node => node.type === 'Button' && pageText(node) === label)?.props.onClick
+
+  setOrder('NOTPAY')
+  render(); page.show(); await tick()
+  const confirmation = render()
+  assert.match(pageText(confirmation), /历史保障产品.*无忧版.*学生姓名测试学生.*0\.01/)
+  assert.ok(!pageText(confirmation).includes('120.00'))
+  assert.equal(navigations.length, 0)
+  click(confirmation, '立即支付')()
+  assert.deepEqual(navigations, [`/pages/payment/index?orderNo=${encodeURIComponent(orderNo)}`])
+
+  setOrder('PAID')
+  page.show(); await tick()
+  assert.match(pageText(render()), /仅待支付订单/)
+  assert.equal(click(render(), '立即支付'), undefined)
+
+  setOrder('NOTPAY', '无效金额')
+  await click(render(), '重新查询')()
+  assert.match(pageText(render()), /应付金额暂时无法确认/)
+  assert.equal(click(render(), '立即支付'), undefined)
+
+  response({ statusCode: 401, data: { code: 401 } })
+  page.show(); await tick()
+  assert.match(pageText(render()), /请先登录/)
+  assert.doesNotMatch(pageText(render()), /测试学生/)
+  click(render(), '去登录')()
+  assert.equal(navigations.at(-1), '/pages/login/index?returnToPayment=1')
+  assert.ok(calls.every(call => call.method === 'GET' && call.url.endsWith(`/order/getOrderByOrderNo/${encodeURIComponent(orderNo)}`)))
 })
 
 test('订单分类接口：支付状态与订单号共同提交，全部分类不传 payStatus', async () => {

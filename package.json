@@ -16,6 +16,7 @@
     "iOS >= 9"
   ],
   "dependencies": {
+    "@embedpdf/pdfium": "2.15.1",
     "@tarojs/components": "4.2.1",
     "@tarojs/helper": "4.2.1",
     "@tarojs/plugin-framework-react": "4.2.1",

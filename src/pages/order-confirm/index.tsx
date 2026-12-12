@@ -2,6 +2,10 @@ import { Button, Text, View } from '@tarojs/components'
 import Taro, { useDidShow, useRouter } from '@tarojs/taro'
 import { useMemo, useState } from 'react'
 
+import { useOrder } from '../../hooks/use-order'
+import { amountYuan } from '../../services/order'
+import { parseOrderDetail } from '../../services/order-detail'
+import { orderActionBlockReason } from '../../services/order-safety'
 import { calculatePremium, getSelectedPlan, INSURANCE_DRAFT_KEY, InsuranceDraft, isProductConfigSnapshot } from '../../services/product'
 import { buildProductUrl, decodeEntryValue } from '../../services/product-entry'
 
@@ -22,7 +26,76 @@ function isConfirmableDraft(draft: InsuranceDraft | null | undefined, productId?
 }
 
 export default function OrderConfirmPage() {
-  const productId = decodeEntryValue(useRouter().params.productId)
+  const { orderNo, productId } = useRouter().params
+  return orderNo ? <ExistingOrderConfirmation /> : <DraftOrderConfirmation productId={decodeEntryValue(productId)} />
+}
+
+function ExistingOrderConfirmation() {
+  const { order, loading, error, loginRequired, reload, fieldLabels, isCurrent } = useOrder({ includeFieldLabels: true })
+  if (!order) return (
+    <View className='confirm-empty ui-state'>
+      <View className={error && !loading ? 'ui-state-mark' : 'ui-state-spinner'}>{error && !loading ? '!' : ''}</View>
+      <Text className='ui-state-title'>{error && !loading ? '订单暂时无法加载' : '正在读取订单信息'}</Text>
+      {error && !loading && <>
+        <Text className='ui-state-copy'>{error}</Text>
+        <Button className='ui-primary-button' hoverClass='ui-button-hover' onClick={loginRequired ? () => Taro.navigateTo({ url: '/pages/login/index?returnToPayment=1' }) : reload}>
+          {loginRequired ? '去登录' : '重新查询'}
+        </Button>
+      </>}
+    </View>
+  )
+
+  const { productName, plans, sections } = parseOrderDetail(order, fieldLabels)
+  let amount: number | undefined
+  try { amount = amountYuan(order.payAmount) } catch { /* 金额缺失时允许刷新订单。 */ }
+  const blockReason = orderActionBlockReason(order, 'pay') || (amount === undefined ? '应付金额暂时无法确认，请重新查询订单。' : '')
+  const period = [order.policyEffectiveDate, order.policyExpiryDate]
+    .filter((date): date is string => typeof date === 'string' && Boolean(date))
+    .map(date => date.slice(0, 10)).join(' 至 ')
+  const pay = () => {
+    if (!isCurrent()) { void reload(); return }
+    void Taro.navigateTo({ url: `/pages/payment/index?orderNo=${encodeURIComponent(order.orderNo)}` })
+  }
+
+  return (
+    <View className='confirm-page'>
+      <View className='confirm-status'><Text>{blockReason || '待支付，请确认订单内容'}</Text></View>
+      <View className='confirm-card'>
+        <Text className='confirm-card-title'>{productName || order.productName || order.productTitle || '保险订单'}</Text>
+        <View className='summary-row'><Text>订单号</Text><Text className='summary-value' selectable>{order.orderNo}</Text></View>
+        {plans.map((plan, index) => (
+          <View className='plan-summary' key={index}>
+            <View className='summary-row'><Text>产品名称</Text><Text>{plan.name}</Text></View>
+            <View className='summary-row'><Text>承保公司</Text><Text>{plan.company}</Text></View>
+            <View className='summary-row'><Text>保障计划</Text><Text>{plan.plans}</Text></View>
+            <View className='summary-row'><Text>缴费方式</Text><Text>全额缴纳</Text></View>
+            <View className='summary-row'><Text>保障期间</Text><Text>{period || '以正式保单为准'}</Text></View>
+          </View>
+        ))}
+        {plans.length === 0 && <View className='summary-row'><Text>暂无保障方案信息</Text></View>}
+      </View>
+
+      {sections.map((section, index) => (
+        <View className='confirm-card info-card' key={index}>
+          <Text className='confirm-card-title'>{section.name}</Text>
+          {section.fields.map(field => <View className='summary-row' key={field.name}><Text>{field.label}</Text><Text className='summary-value'>{field.value}</Text></View>)}
+        </View>
+      ))}
+
+      <View className='confirm-action-bar'>
+        <View className='confirm-total'>
+          <Text className='confirm-currency'>{amount === undefined ? '' : '¥'}</Text><Text>{amount?.toFixed(2) ?? '待确认'}</Text>
+          <Text className='confirm-detail'>应付金额</Text>
+        </View>
+        {blockReason
+          ? <Button className='ui-secondary-button' hoverClass='ui-button-hover' onClick={reload}>重新查询</Button>
+          : <Button className='pay-button' onClick={pay}>立即支付</Button>}
+      </View>
+    </View>
+  )
+}
+
+function DraftOrderConfirmation({ productId }: { productId?: string }) {
   const [detail, setDetail] = useState<'fees' | 'protections' | null>(null)
   const [draft, setDraft] = useState<InsuranceDraft | null>(null)
   const [loaded, setLoaded] = useState(false)
@@ -93,13 +166,18 @@ export default function OrderConfirmPage() {
       ))}
 
       <View className='confirm-links'>
-        <Text onClick={() => setDetail('fees')}>查看明细 ›</Text>
         <Text onClick={() => setDetail('protections')}>查看保障责任 ›</Text>
       </View>
       <View className='confirm-tip'>请确认投保人、被保险人与方案信息无误。</View>
 
       <View className='confirm-action-bar'>
-        <View className='confirm-total'><Text className='confirm-currency'>¥</Text><Text>{draft.totalPremium.toFixed(2)}</Text><Text className='confirm-detail'>共 {selectedProducts.length} 项</Text></View>
+        <View className='confirm-total'>
+          <View><Text className='confirm-currency'>¥</Text><Text>{draft.totalPremium.toFixed(2)}</Text></View>
+          <View className='confirm-premium-details'>
+            <Text className='confirm-detail'>共 {selectedProducts.length} 项</Text>
+            <Button className='confirm-fee-trigger' hoverClass='ui-button-hover' onClick={() => setDetail('fees')}>查看明细 ›</Button>
+          </View>
+        </View>
         <Button className='pay-button' onClick={pay}>立即支付</Button>
       </View>
 

@@ -57,6 +57,7 @@ export type ProductReadRule = { mode: 'scroll' | 'timer'; seconds: number; requi
 export type ProductDocument = {
   id: string
   title: string
+  agreementType?: string
   /** 保留服务端 HTML，不拆分标签。 */
   content: string[]
   contentType: 'text' | 'link' | 'file'

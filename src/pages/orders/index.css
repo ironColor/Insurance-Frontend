@@ -17,7 +17,7 @@
 .orders-search-clear { display: flex; align-items: center; justify-content: center; width: 56px; height: 72px; margin: 0; padding: 0; flex: 0 0 auto; border: 0; color: #95a5b8; background: transparent; font-size: 36px; line-height: 1; }
 .orders-search-button { display: flex; align-items: center; justify-content: center; width: 136px; height: 76px; margin: 0; padding: 0; flex: 0 0 auto; border: 0; border-radius: 18px; color: #fff; background: linear-gradient(135deg, #5a9ef7, #347fea); font-size: 27px; font-weight: 600; line-height: 1; }
 .orders-search-button[disabled] { color: rgba(255, 255, 255, .95); background: #94bbef; }
-.orders-search-button::after, .orders-search-clear::after, .orders-state-button::after, .order-action::after, .orders-more-button::after { border: 0; }
+.orders-search-button::after, .orders-search-clear::after, .orders-state-button::after, .order-action::after, .order-number-copy::after, .orders-more-button::after { border: 0; }
 .orders-button-hover { opacity: .82; }
 
 .orders-state { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 600px; padding: 80px 28px 64px; flex-direction: column; text-align: center; }
@@ -43,7 +43,9 @@
 .order-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding-bottom: 22px; border-bottom: 1px solid #eef3f8; }
 .order-number { display: flex; min-width: 0; flex: 1; flex-direction: column; gap: 8px; }
 .order-number-label { color: #9aabbd; font-size: 20px; }
-.order-number-value { color: #7d91a8; font-size: 22px; line-height: 1.4; word-break: break-all; }
+.order-number-row { display: flex; align-items: center; gap: 12px; }
+.order-number-value { min-width: 0; color: #7d91a8; font-size: 22px; line-height: 1.4; word-break: break-all; }
+.order-number-copy { display: flex; align-items: center; justify-content: center; min-height: 52px; margin: 0; padding: 0 16px; flex: 0 0 auto; border: 0; border-radius: 10px; color: #286dbe; background: #eef5ff; font-size: 22px; line-height: 1.4; white-space: nowrap; }
 .order-status { padding: 8px 16px; flex: 0 0 auto; border-radius: 10px; font-size: 22px; line-height: 1.4; }
 .order-status-paid { color: #339a80; background: #eaf8f2; }
 .order-status-pending { color: #c78a35; background: #fff5e6; }

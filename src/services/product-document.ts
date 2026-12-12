@@ -26,9 +26,20 @@ function resourceUrl(document: ProductDocument): string {
   return (document.url || '').trim().replace(/^http:\/\/(www\.zfxbaoxian\.com|isms-cloud\.oss-cn-beijing\.aliyuncs\.com)(?=[/?#]|$)/i, 'https://$1')
 }
 
-export function getDocumentImageUrl(document: ProductDocument): string | null {
+function getPreviewUrl(document: ProductDocument, extension: RegExp): string | null {
+  if (document.contentType === 'text') return null
   const url = validDocumentUrl(resourceUrl(document))
-  return document.contentType === 'file' && url && /\.(?:png|jpe?g|webp|gif)(?:[?#]|$)/i.test(url) ? url : null
+  const path = url?.match(/^https:\/\/[^/?#]+([^?#]*)/i)?.[1] || ''
+  const fileName = document.contentType === 'file' ? document.fileName || '' : ''
+  return extension.test(path) || extension.test(fileName) ? url : null
+}
+
+export function getDocumentImageUrl(document: ProductDocument): string | null {
+  return getPreviewUrl(document, /\.(?:png|jpe?g|webp|gif)$/i)
+}
+
+export function getDocumentPdfUrl(document: ProductDocument): string | null {
+  return getPreviewUrl(document, /\.pdf$/i)
 }
 
 /** 文本由页面使用 RichText 展示，远程链接和附件交由微信的对应能力打开。 */
@@ -57,7 +68,8 @@ export async function openProductDocument(document: ProductDocument): Promise<vo
       if (getDocumentImageUrl(document)) {
         await Taro.previewImage({ current: result.tempFilePath, urls: [result.tempFilePath] })
       } else {
-        const extension = url.split(/[?#]/)[0].match(/\.(docx?|xlsx?|pptx?|pdf)$/i)?.[1]?.toLowerCase() as Taro.openDocument.Option['fileType']
+        const supportedExtension = /\.(docx?|xlsx?|pptx?|pdf)$/i
+        const extension = (url.split(/[?#]/)[0].match(supportedExtension) || document.fileName?.match(supportedExtension))?.[1].toLowerCase() as Taro.openDocument.Option['fileType']
         await Taro.openDocument({ filePath: result.tempFilePath, showMenu: true, ...(extension ? { fileType: extension } : {}) })
       }
     } catch {

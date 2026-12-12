@@ -22,8 +22,9 @@ export default function LoginPage() {
   const { returnToPayment } = useRouter().params
 
   const finishLogin = () => {
-    // 只返回栈内的支付页，不接收任意回跳地址。支付页 onShow 仅查询状态。
-    if (returnToPayment === '1' && Taro.getCurrentPages().slice(-2, -1)[0]?.route === 'pages/payment/index') {
+    // 仅返回页面栈内的确认订单页或支付页，页面重新显示时查询最新订单。
+    const returnRoute = returnToPayment === '1' ? Taro.getCurrentPages().slice(-2, -1)[0]?.route : undefined
+    if (returnRoute === 'pages/payment/index' || returnRoute === 'pages/order-confirm/index') {
       void Taro.navigateBack()
     } else {
       void Taro.reLaunch({ url: getLoginDestination() })

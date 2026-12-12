@@ -70,6 +70,13 @@ export default function OrdersPage() {
   }
   const retry = () => { if (!inFlight.current) void load(failedPage) }
   const loadMore = () => { if (!inFlight.current) void load(page + 1) }
+  const copyOrderNo = async (orderNo: string) => {
+    try {
+      await Taro.setClipboardData({ data: orderNo })
+    } catch {
+      await Taro.showToast({ title: '订单号复制失败，请重试', icon: 'none' })
+    }
+  }
   const isSearch = Boolean(submittedKeyword.current)
   const tabs = orderPaymentFilters()
   const filterLabel = tabs.find(tab => tab.key === filter)?.label || '全部'
@@ -128,7 +135,13 @@ export default function OrdersPage() {
         const status = failedPayment ? { label: '支付失败', tone: 'failed' } : statusLabels[order.orderStatus || ''] || { label: '状态待确认', tone: 'neutral' }
         return <View className='order-card' key={order.orderNo}>
           <View className='order-card-head'>
-            <View className='order-number'><Text className='order-number-label'>订单号</Text><Text className='order-number-value' selectable>{order.orderNo}</Text></View>
+            <View className='order-number'>
+              <Text className='order-number-label'>订单号</Text>
+              <View className='order-number-row'>
+                <Text className='order-number-value' selectable>{order.orderNo}</Text>
+                <Button className='order-number-copy' ariaLabel='复制订单号' hoverClass='orders-button-hover' onClick={() => void copyOrderNo(order.orderNo)}>复制</Button>
+              </View>
+            </View>
             <Text className={`order-status order-status-${status.tone}`}>{status.label}</Text>
           </View>
           <View className='order-product-row'>
@@ -138,7 +151,7 @@ export default function OrdersPage() {
           <View className='order-card-foot'>
             <View className='order-amount'><Text className='order-amount-label'>订单金额</Text><Text className='order-price'>{money(order.totalAmount)}</Text></View>
             <View className='order-card-actions'>
-              {order.orderStatus === 'NOTPAY' && <Button className='order-action' hoverClass='orders-button-hover' onClick={() => Taro.navigateTo({ url: `/pages/payment/index?orderNo=${encodeURIComponent(order.orderNo)}` })}>{failedPayment ? '重新支付' : '继续支付'}</Button>}
+              {order.orderStatus === 'NOTPAY' && <Button className='order-action' hoverClass='orders-button-hover' onClick={() => Taro.navigateTo({ url: `/pages/order-confirm/index?orderNo=${encodeURIComponent(order.orderNo)}` })}>{failedPayment ? '重新支付' : '继续支付'}</Button>}
               {order.orderStatus === 'PAID' && <Button className='order-action' hoverClass='orders-button-hover' onClick={() => Taro.navigateTo({ url: `/pages/refund-apply/index?orderNo=${encodeURIComponent(order.orderNo)}` })}>申请退款</Button>}
               {(order.orderStatus === 'REFUNDING' || order.orderStatus === 'REFUNDED' || !!order.refundList?.length) && <Button className='order-action' hoverClass='orders-button-hover' onClick={() => Taro.navigateTo({ url: `/pages/refund-status/index?orderNo=${encodeURIComponent(order.orderNo)}` })}>退款详情</Button>}
               <Button className='order-action' hoverClass='orders-button-hover' onClick={() => Taro.navigateTo({ url: `/pages/order-detail/index?orderNo=${encodeURIComponent(order.orderNo)}` })}>查看详情</Button>
