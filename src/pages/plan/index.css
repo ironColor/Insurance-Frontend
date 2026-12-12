@@ -27,7 +27,6 @@
 
 .plan-hero {
   position: relative;
-  min-height: 210px;
   padding: 46px 34px 34px;
   overflow: hidden;
   background: linear-gradient(135deg, #55b7ef, #2f92e4);
@@ -43,19 +42,9 @@
   background: rgba(255,255,255,.15);
 }
 
-.plan-hero-title {
-  position: relative;
-  display: block;
-  color: #fff;
-  font-size: 38px;
-  font-weight: 700;
-  line-height: 1.4;
-}
-
 .plan-hero-subtitle {
   position: relative;
   display: block;
-  margin-top: 18px;
   color: rgba(255,255,255,.82);
   font-size: 23px;
   line-height: 1.6;
@@ -103,39 +92,16 @@
   font-weight: 700;
 }
 
-.insurance-heading-meta {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
+.insurance-company {
   min-width: 0;
   max-width: 50%;
   margin-left: 16px;
-}
-
-.insurance-company {
-  min-width: 0;
-  margin-left: 10px;
   overflow: hidden;
   text-align: right;
   text-overflow: ellipsis;
   white-space: nowrap;
   color: #8a98a8;
   font-size: 20px;
-}
-
-.insurance-type {
-  flex-shrink: 0;
-  white-space: nowrap;
-  padding: 7px 15px;
-  border-radius: 18px;
-  color: #388bca;
-  background: #eaf6ff;
-  font-size: 19px;
-}
-
-.insurance-type-extra {
-  color: #9b7b36;
-  background: #fff7df;
 }
 
 .plan-tabs {
@@ -358,34 +324,13 @@
 
 .detail-summary {
   display: block;
-  margin-bottom: 24px;
+  overflow-wrap: anywhere;
   padding: 20px;
   border-radius: 14px;
   color: #657589;
   background: #f5faff;
   font-size: 22px;
   line-height: 1.7;
-}
-
-.detail-item {
-  padding: 20px 4px;
-  border-bottom: 1px solid #edf1f4;
-}
-
-.detail-item-heading {
-  display: flex;
-  justify-content: space-between;
-  color: #293b51;
-  font-size: 25px;
-  font-weight: 700;
-}
-
-.detail-item-text {
-  display: block;
-  margin-top: 14px;
-  color: #68788c;
-  font-size: 22px;
-  line-height: 1.8;
 }
 
 .sheet-button { box-sizing: border-box; display: flex; align-items: center; justify-content: center; width: 100%; height: 88px; min-height: 88px; margin: 20px 0 0; padding: 16px 24px; flex: 0 0 88px; border: 0; border-radius: 44px; color: #fff; background: linear-gradient(135deg, #5a9ef7, #347fea); font-size: 27px; font-weight: 500; line-height: 1.5; }

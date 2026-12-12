@@ -359,29 +359,30 @@
 }
 
 .read-important-notice {
-  max-height: 22vh;
-  overflow-y: auto;
-  margin: 18px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin: 0 0 24px;
   padding: 18px 22px;
   border: 1px solid #f1d99d;
-  border-radius: 4px;
+  border-radius: 12px;
   background: #fff8df;
-  flex-shrink: 0;
 }
 
 .read-important-title {
   display: block;
   margin-bottom: 6px;
-  color: #ed8a25;
-  font-size: 22px;
+  color: #85531b;
+  font-size: 24px;
   font-weight: 700;
 }
 
 .read-important-paragraph {
   display: block;
   color: #80614c;
-  font-size: 20px;
-  line-height: 1.65;
+  font-size: 23px;
+  line-height: 1.75;
+  overflow-wrap: anywhere;
 }
 
 .read-rule-tip {
@@ -411,3 +412,6 @@
 }
 
 .read-document-body { padding: 24px 6px 28px; }
+
+/* 图片高度可能在加载后变化，为需要滚动确认的短内容保留滚动距离。 */
+.read-document-body-with-images { min-height: calc(100% + 56px); }

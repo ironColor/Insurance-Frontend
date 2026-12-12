@@ -7,7 +7,7 @@ import { getHeaderLayout } from '../../components/location-header'
 import navigationHome from '../../assets/images/navigation-home.svg'
 import { useProductConfig } from '../../hooks/use-product'
 import { defaultProductAgreements } from '../../services/default-product-agreements'
-import type { ProductDocument } from '../../services/product'
+import { hasRichTextContent, type ProductDocument } from '../../services/product'
 import { openProductDocument } from '../../services/product-document'
 import { buildProductUrl } from '../../services/product-entry'
 
@@ -81,9 +81,9 @@ export default function ProductIntroPage() {
       </View>
 
       <View className='page-content'>
-        <View className='letter-card'>
-          {pageConfig.letterContent && <RichText className='letter-content' nodes={pageConfig.letterContent} />}
-        </View>
+        {hasRichTextContent(pageConfig.letterContent) && <View className='letter-card'>
+          <RichText className='letter-content' nodes={pageConfig.letterContent} />
+        </View>}
 
         <View className='media-card'>
           {hasVideo ? (

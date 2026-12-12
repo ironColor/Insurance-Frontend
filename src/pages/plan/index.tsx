@@ -6,6 +6,7 @@ import {
   calculatePremium,
   createDefaultSelections,
   getSelectedPlan,
+  hasRichTextContent,
   INSURANCE_DRAFT_KEY,
   InsuranceDraft,
   ProductItem,
@@ -17,6 +18,7 @@ import {
 import { useProductConfig } from '../../hooks/use-product'
 import { buildProductUrl } from '../../services/product-entry'
 import ProductDocuments from '../../components/product-documents'
+import { fitPlanDetailHtml } from './detail-html'
 
 import './index.css'
 
@@ -73,10 +75,10 @@ function PlanContent({ productConfig, shareUser }: { productConfig: ProductConfi
 
   return (
     <View className='plan-page'>
-      <View className='plan-hero'>
+      {hasRichTextContent(productConfig.subtitle) && <View className='plan-hero'>
         <View className='plan-hero-glow' />
         <RichText className='plan-hero-subtitle' nodes={productConfig.subtitle} />
-      </View>
+      </View>}
 
       <View className='product-sections'>
         {productConfig.products.map((product, productIndex) => {
@@ -87,10 +89,7 @@ function PlanContent({ productConfig, shareUser }: { productConfig: ProductConfi
               <View className='insurance-heading'>
                 <Text className='insurance-number'>{String(productIndex + 1).padStart(2, '0')}</Text>
                 <Text className='insurance-title'>{product.name}</Text>
-                <View className='insurance-heading-meta'>
-                  <Text className={`insurance-type ${product.required ? '' : 'insurance-type-extra'}`}>{product.type}</Text>
-                  <Text className='insurance-company'>承保：{product.company}</Text>
-                </View>
+                <Text className='insurance-company'>承保：{product.company}</Text>
               </View>
 
               <View className='plan-tabs'>
@@ -174,13 +173,7 @@ function PlanContent({ productConfig, shareUser }: { productConfig: ProductConfi
               <View className='sheet-close' onClick={() => setDetail(null)}>×</View>
             </View>
             <ScrollView className='sheet-content' scrollY>
-              <RichText className='detail-summary' nodes={detail.plan.description} />
-              {detail.plan.protections.map((item) => (
-                <View className='detail-item' key={item.name}>
-                  <View className='detail-item-heading'><Text>{item.name}</Text><Text>{item.amount}</Text></View>
-                  <RichText className='detail-item-text' nodes={item.description} />
-                </View>
-              ))}
+              <RichText className='detail-summary' nodes={hasRichTextContent(detail.plan.description) ? fitPlanDetailHtml(detail.plan.description) : '暂无方案详情'} />
             </ScrollView>
             <Button className='sheet-button' onClick={() => setDetail(null)}>我知道了</Button>
           </View>

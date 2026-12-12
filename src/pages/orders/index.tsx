@@ -131,6 +131,8 @@ export default function OrdersPage() {
     </View> : <View className='orders-list'>
       <View className='orders-list-heading'><Text>{isSearch ? '查询结果' : filter === 'all' ? '全部订单' : `${filterLabel}订单`}</Text><Text className='orders-list-count'>共 {total} 笔</Text></View>
       {orders.map(order => {
+        const hasRefundDetails = !!order.refundList?.length || [order.orderStatus, order.payStatus].some((value) => value === 'REFUNDING' || value === 'REFUNDED')
+        const detailPage = hasRefundDetails ? 'refund-status' : 'order-detail'
         const failedPayment = tabs.some(tab => tab.key === 'failed' && tab.value !== undefined && tab.value === order.payStatus)
         const status = failedPayment ? { label: '支付失败', tone: 'failed' } : statusLabels[order.orderStatus || ''] || { label: '状态待确认', tone: 'neutral' }
         return <View className='order-card' key={order.orderNo}>
@@ -151,10 +153,9 @@ export default function OrdersPage() {
           <View className='order-card-foot'>
             <View className='order-amount'><Text className='order-amount-label'>订单金额</Text><Text className='order-price'>{money(order.totalAmount)}</Text></View>
             <View className='order-card-actions'>
-              {order.orderStatus === 'NOTPAY' && <Button className='order-action' hoverClass='orders-button-hover' onClick={() => Taro.navigateTo({ url: `/pages/order-confirm/index?orderNo=${encodeURIComponent(order.orderNo)}` })}>{failedPayment ? '重新支付' : '继续支付'}</Button>}
-              {order.orderStatus === 'PAID' && <Button className='order-action' hoverClass='orders-button-hover' onClick={() => Taro.navigateTo({ url: `/pages/refund-apply/index?orderNo=${encodeURIComponent(order.orderNo)}` })}>申请退款</Button>}
-              {(order.orderStatus === 'REFUNDING' || order.orderStatus === 'REFUNDED' || !!order.refundList?.length) && <Button className='order-action' hoverClass='orders-button-hover' onClick={() => Taro.navigateTo({ url: `/pages/refund-status/index?orderNo=${encodeURIComponent(order.orderNo)}` })}>退款详情</Button>}
-              <Button className='order-action' hoverClass='orders-button-hover' onClick={() => Taro.navigateTo({ url: `/pages/order-detail/index?orderNo=${encodeURIComponent(order.orderNo)}` })}>查看详情</Button>
+              {!hasRefundDetails && order.orderStatus === 'NOTPAY' && <Button className='order-action' hoverClass='orders-button-hover' onClick={() => Taro.navigateTo({ url: `/pages/order-confirm/index?orderNo=${encodeURIComponent(order.orderNo)}` })}>{failedPayment ? '重新支付' : '继续支付'}</Button>}
+              {!hasRefundDetails && order.orderStatus === 'PAID' && <Button className='order-action' hoverClass='orders-button-hover' onClick={() => Taro.navigateTo({ url: `/pages/refund-apply/index?orderNo=${encodeURIComponent(order.orderNo)}` })}>申请退款</Button>}
+              <Button className='order-action' hoverClass='orders-button-hover' onClick={() => Taro.navigateTo({ url: `/pages/${detailPage}/index?orderNo=${encodeURIComponent(order.orderNo)}` })}>查看详情</Button>
             </View>
           </View>
         </View>

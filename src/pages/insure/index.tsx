@@ -44,6 +44,7 @@ function InsureContent({ productConfig, initialDraft }: { productConfig: Product
   const [remaining, setRemaining] = useState(0)
   const [scrolledToEnd, setScrolledToEnd] = useState(false)
   const currentRead = readItems[readIndex]
+  const showImportantNotices = readIndex === 0 && importantNotices.length > 0
   const readRule = currentRead?.readRule || productConfig.readRule
   const [openedDocuments, setOpenedDocuments] = useState<string[]>([])
   const [readingActive, setReadingActive] = useState(true)
@@ -51,6 +52,8 @@ function InsureContent({ productConfig, initialDraft }: { productConfig: Product
   useDidHide(() => setReadingActive(false))
   const requiresScroll = readRule.mode === 'scroll' || readRule.requireScroll === true
   const externalScrollRequired = Boolean(currentRead && currentRead.contentType !== 'text' && requiresScroll)
+  const hasInlineImages = currentRead?.content.some((html) => /<img\b/i.test(html))
+    || (showImportantNotices && importantNotices.some((notice) => notice.contentType === 'text' && notice.content.some((html) => /<img\b/i.test(html))))
 
   const feeItems = useMemo(() => productConfig.products.flatMap((product) => {
     const plan = product.plans.find((item) => item.id === draft.selectedPlans[product.id])
@@ -66,18 +69,21 @@ function InsureContent({ productConfig, initialDraft }: { productConfig: Product
   }, [readVisible, readingActive, remaining, currentRead?.id, currentRead?.contentType, openedDocuments])
 
   useEffect(() => {
-    if (!readVisible || !currentRead || currentRead.contentType !== 'text' || !requiresScroll || currentRead.content.some((html) => /<img\b/i.test(html))) return
+    if (!readVisible || !currentRead || currentRead.contentType !== 'text' || !requiresScroll || hasInlineImages) return
+    let active = true
     Taro.nextTick(() => {
+      if (!active) return
       const query = Taro.createSelectorQuery()
       query.select('.read-content').boundingClientRect()
       query.select('.read-document-body').boundingClientRect()
       query.exec((rects) => {
         const viewport = rects[0] as { height?: number } | null
         const content = rects[1] as { height?: number } | null
-        if (viewport?.height && content?.height && content.height <= viewport.height) setScrolledToEnd(true)
+        if (active && viewport?.height && content?.height && content.height <= viewport.height) setScrolledToEnd(true)
       })
     })
-  }, [readVisible, readIndex, currentRead?.id, requiresScroll])
+    return () => { active = false }
+  }, [readVisible, readIndex, currentRead?.id, requiresScroll, hasInlineImages])
 
   const updateValue = (id: string, value: string) => {
     setValues((current) => ({ ...current, [id]: value }))
@@ -266,7 +272,13 @@ function InsureContent({ productConfig, initialDraft }: { productConfig: Product
               <Button className='read-close' aria-label='关闭阅读弹窗' onClick={() => setReadVisible(false)}>×</Button>
             </View>
             <ScrollView key={currentRead.id} className='read-content' scrollY onScrollToLower={() => setScrolledToEnd(true)} lowerThreshold={12}>
-              <View className='read-document-body'>
+              <View className={`read-document-body${requiresScroll && hasInlineImages ? ' read-document-body-with-images' : ''}`}>
+                {showImportantNotices && <View className='read-important-notice'>
+                  {importantNotices.map(notice => <View key={notice.id}>
+                    <Text className='read-important-title'>{notice.title}：</Text>
+                    {notice.contentType === 'text' ? notice.content.map((paragraph, index) => <RichText className='read-important-paragraph' key={index} nodes={paragraph} />) : <Button className='ui-secondary-button' onClick={() => void openProductDocument(notice).catch(() => undefined)}>查看文件</Button>}
+                  </View>)}
+                </View>}
                 <Text className='read-content-title'>{currentRead.title}</Text>
                 {currentRead.contentType === 'text' ? currentRead.content.map((paragraph, index) => <RichText className='read-paragraph' key={index} nodes={paragraph} />) : <Button className='ui-secondary-button' hoverClass='ui-button-hover' onClick={async () => {
                   try {
@@ -278,17 +290,11 @@ function InsureContent({ productConfig, initialDraft }: { productConfig: Product
                 }}>打开文件阅读</Button>}
               </View>
             </ScrollView>
-            {importantNotices.length > 0 && <View className='read-important-notice'>
-              {importantNotices.map(notice => <View key={notice.id}>
-                <Text className='read-important-title'>{notice.title}：</Text>
-                {notice.contentType === 'text' ? notice.content.map((paragraph, index) => <RichText className='read-important-paragraph' key={index} nodes={paragraph} />) : <Button className='ui-secondary-button' onClick={() => void openProductDocument(notice).catch(() => undefined)}>查看文件</Button>}
-              </View>)}
-            </View>}
             <View className='read-footer'>
-            {externalScrollRequired && <Text className='read-rule-tip'>暂时无法完成该文件的阅读确认，请联系客服</Text>}
-            <Button className={`read-button ${canCompleteRead ? 'read-button-enabled' : ''}`} disabled={!canCompleteRead} onClick={completeCurrentRead}>
-              {canCompleteRead ? `我已阅读并同意，${readIndex < readItems.length - 1 ? '下一步' : '确认订单'}` : currentRead.contentType !== 'text' && !openedDocuments.includes(currentRead.id) ? '请先打开文件阅读' : readRule.mode === 'timer' && remaining > 0 ? `请阅读并等待 ${remaining} 秒` : '下滑完整阅读页面内容'}
-            </Button>
+              {externalScrollRequired && <Text className='read-rule-tip'>暂时无法完成该文件的阅读确认，请联系客服</Text>}
+              <Button className={`read-button ${canCompleteRead ? 'read-button-enabled' : ''}`} disabled={!canCompleteRead} onClick={completeCurrentRead}>
+                {canCompleteRead ? `我已阅读并同意，${readIndex < readItems.length - 1 ? '下一步' : '确认订单'}` : currentRead.contentType !== 'text' && !openedDocuments.includes(currentRead.id) ? '请先打开文件阅读' : readRule.mode === 'timer' && remaining > 0 ? `请阅读并等待 ${remaining} 秒` : '下滑完整阅读页面内容'}
+              </Button>
             </View>
           </View>
         </View>

@@ -1,7 +1,7 @@
 import { Button, Text, View } from '@tarojs/components'
 import Taro from '@tarojs/taro'
 import { useOrder } from '../../hooks/use-order'
-import { money, refundReasonText } from '../../services/order'
+import { money, orderStateText, refundReasonText } from '../../services/order'
 import { parseOrderDetail } from '../../services/order-detail'
 import { refundPresentation } from '../../services/refund-detail'
 import './index.css'
@@ -45,13 +45,27 @@ export default function RefundStatusPage() {
     <View className='refund-status-card'>
       <View className='refund-status-section-heading'><Text className='refund-status-section-icon'>▧</Text><Text className='refund-status-section-title'>订单信息</Text></View>
       <RefundRow label='订单编号' value={order.orderNo} />
+      <RefundRow label='订单状态' value={orderStateText(order)} />
+      <RefundRow label='订单金额' value={money(order.totalAmount)} />
+      <RefundRow label='下单时间' value={order.createTime || '—'} />
       {order.pay?.transactionId && <RefundRow label='支付交易号' value={order.pay.transactionId} />}
-      <RefundRow label='产品名称' value={detail.productName || order.productName || order.productTitle || '—'} />
     </View>
-    {detail.sections.map((section, index) => <View className='refund-status-card' key={index}>
+    <View className='refund-status-card'>
+      <Text className='refund-status-section-title'>产品信息</Text>
+      <RefundRow label='产品名称' value={detail.productName || order.productName || order.productTitle || '—'} />
+      {detail.plans.map((plan, index) => <View className='refund-status-plan' key={index}>
+        <RefundRow label='险种' value={plan.name} />
+        <RefundRow label='承保公司' value={plan.company} />
+        <RefundRow label='保障计划' value={plan.plans} />
+      </View>)}
+    </View>
+    {detail.sections.length ? detail.sections.map((section, index) => <View className='refund-status-card' key={index}>
       <Text className='refund-status-section-title'>{section.name}</Text>
       {section.fields.map(field => <RefundRow key={field.name} label={field.label} value={field.value} />)}
-    </View>)}
+    </View>) : <View className='refund-status-card'>
+      <Text className='refund-status-section-title'>投保信息</Text>
+      <Text className='refund-status-description'>暂无投保信息</Text>
+    </View>}
     <View className='refund-status-card refund-status-footer'>
       <View className='refund-status-note'><Text className='refund-status-note-icon'>ⓘ</Text><Text className='refund-status-note-copy'>{presentation.note}</Text></View>
       <Button className='refund-status-action' hoverClass='refund-status-button-hover' onClick={back}>返回</Button>

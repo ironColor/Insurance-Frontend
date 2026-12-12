@@ -77,9 +77,13 @@ function readRule(item: ApiRecord): ProductReadRule | undefined {
   return undefined
 }
 
+export function hasRichTextContent(html = ''): boolean {
+  return Boolean(html.replace(/<[^>]*>/g, '').replace(/&nbsp;|&#160;/gi, ' ').trim()) || /<(?:img|video|audio)\b/i.test(html)
+}
+
 function hasDocumentContent(document: ProductDocument): boolean {
   if (document.contentType !== 'text') return Boolean(document.url)
-  return document.content.some((html) => Boolean(html.replace(/<[^>]*>/g, '').replace(/&nbsp;|&#160;/gi, ' ').trim()) || /<(?:img|video|audio)\b/i.test(html))
+  return document.content.some(hasRichTextContent)
 }
 
 function documents(value: unknown, label: string): ProductDocument[] {
@@ -301,12 +305,12 @@ export function normalizeProductConfig(value: unknown, expectedProductId?: strin
   const configuredRules = forceRead.map((doc) => doc.readRule).filter((rule): rule is ProductReadRule => Boolean(rule))
   const timerSeconds = Math.max(0, ...configuredRules.filter((rule) => rule.mode === 'timer').map((rule) => rule.seconds))
   return {
-    id, title: text(value.productName || value.productTitle), subtitle: text(value.productTitle), servicePhone: text(service?.phone),
+    id, title: text(value.productName || value.productTitle), subtitle: text(value.productDesc || value.productTitle), servicePhone: text(service?.phone),
     products, fieldGroups, forceRead,
     readRule: timerSeconds > 0 ? { mode: 'timer', seconds: timerSeconds } : { mode: 'scroll', seconds: 0 }, formIssues,
     intro: {
       location: text(value.businessDeptName), letterTitle: text(value.productName || value.productTitle),
-      letterContent: text(media.introInfo ?? value.introInfo ?? value.productDesc),
+      letterContent: text(media.introInfo ?? value.introInfo),
       media: media.type === '2' || media.type === 2
         ? { mode: 'images', images: stringList(media.picUrl, /[,;；\n]/).map(mediaUrl), interval: Number.isFinite(intervals) && intervals > 0 ? intervals * 1000 : 3000 }
         : { mode: 'video', videoUrl: mediaUrl(media.videoUrl) },

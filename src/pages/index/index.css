@@ -124,7 +124,10 @@
 }
 
 .page-content {
+  display: flex;
+  flex-direction: column;
   flex: 1;
+  gap: 52px;
   padding: 48px 30px;
 }
 
@@ -140,18 +143,10 @@
   box-shadow: 0 16px 40px rgba(54, 146, 198, 0.08);
 }
 
-.letter-title {
-  color: #2486c8;
-  font-size: 36px;
-  font-weight: 700;
-  line-height: 1.4;
-}
-
 .letter-content {
   display: block;
   max-width: 100%;
   overflow-wrap: anywhere;
-  margin-top: 30px;
   color: #506176;
   font-size: 24px;
   line-height: 1.6;
@@ -159,7 +154,6 @@
 
 .media-card {
   height: 354px;
-  margin-top: 52px;
   overflow: hidden;
   border-radius: 26px;
   background: #252a31;
@@ -191,7 +185,6 @@
 }
 
 .service-card {
-  margin-top: 52px;
   padding: 4px 28px;
   border: 1px solid rgba(59, 142, 199, 0.1);
   border-radius: 24px;
