@@ -222,6 +222,33 @@
   background: #fff;
 }
 
+.fee-dialog-mask {
+  align-items: flex-end;
+  padding: 0;
+  animation: fee-mask-in .2s ease-out;
+}
+
+.fee-dialog-mask .fee-dialog {
+  box-sizing: border-box;
+  width: 100%;
+  max-height: 72vh;
+  padding: 30px 30px calc(26px + env(safe-area-inset-bottom));
+  border-radius: 28px 28px 0 0;
+  box-shadow: 0 -12px 36px rgba(23, 41, 60, .14);
+  overflow-y: auto;
+  animation: fee-dialog-up .26s cubic-bezier(.22, .8, .3, 1);
+}
+
+@keyframes fee-mask-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes fee-dialog-up {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+
 .multi-option { display: flex; align-items: center; justify-content: space-between; min-height: 88px; border-bottom: 1px solid #edf1f5; color: #34475c; font-size: 25px; }
 .multi-check { display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; border: 2px solid #a8b8c7; border-radius: 8px; }
 .multi-check.selected { border-color: #3c98e3; color: #fff; background: #3c98e3; }

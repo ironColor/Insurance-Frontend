@@ -227,7 +227,7 @@ function InsureContent({ productConfig, initialDraft }: { productConfig: Product
       </View>
 
       {detailVisible && (
-        <View className='dialog-mask' onClick={() => setDetailVisible(false)}>
+        <View className='dialog-mask fee-dialog-mask' onClick={() => setDetailVisible(false)}>
           <View className='fee-dialog' onClick={(event) => event.stopPropagation()}>
             <View className='dialog-header'><Text>查看缴费明细</Text><Text className='dialog-close' onClick={() => setDetailVisible(false)}>×</Text></View>
             {feeItems.map((item) => (

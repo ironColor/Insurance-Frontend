@@ -2,7 +2,6 @@ import { Button, Image, RichText, ScrollView, Swiper, SwiperItem, Text, Video, V
 import Taro, { useDidShow } from '@tarojs/taro'
 import { useEffect, useState } from 'react'
 
-import CurrentRegion from '../../components/current-region'
 import { getHeaderLayout } from '../../components/location-header'
 import navigationHome from '../../assets/images/navigation-home.svg'
 import { useProductConfig } from '../../hooks/use-product'
@@ -76,7 +75,6 @@ export default function ProductIntroPage() {
             <Image className='intro-home-icon' src={navigationHome} mode='aspectFit' />
             <Text className='intro-home-label'>首页</Text>
           </Button>
-          <CurrentRegion />
         </View>
       </View>
 
