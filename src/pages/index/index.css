@@ -270,6 +270,101 @@
   background: #edf1f5;
 }
 
+.highlight-card {
+  padding: 30px 28px 24px;
+  border: 1px solid rgba(59, 142, 199, 0.12);
+  border-radius: 26px;
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: 0 16px 40px rgba(48, 133, 182, 0.08);
+}
+
+.highlight-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 22px;
+}
+
+.highlight-heading {
+  min-width: 0;
+  flex: 1;
+}
+
+.highlight-title {
+  display: block;
+  color: #26364d;
+  font-size: 29px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.highlight-subtitle {
+  display: block;
+  margin-top: 6px;
+  color: #7a8b9c;
+  font-size: 21px;
+  line-height: 1.4;
+}
+
+.highlight-badge {
+  flex: 0 0 auto;
+  padding: 6px 14px;
+  border-radius: 18px;
+  color: #2f92e4;
+  background: #eaf6ff;
+  font-size: 19px;
+  line-height: 1.4;
+}
+
+.highlight-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.highlight-item {
+  display: flex;
+  box-sizing: border-box;
+  width: calc(50% - 8px);
+  min-width: 0;
+  padding: 20px 18px;
+  border-radius: 18px;
+  background: linear-gradient(145deg, #f4faff, #eaf6ff);
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.highlight-item-full {
+  width: 100%;
+}
+
+.highlight-name {
+  display: block;
+  color: #5c6f83;
+  font-size: 21px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.highlight-amount {
+  display: block;
+  margin-top: 10px;
+  color: #2f92e4;
+  font-size: 31px;
+  font-weight: 700;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.highlight-note {
+  display: block;
+  margin-top: 20px;
+  color: #95a3b2;
+  font-size: 19px;
+  line-height: 1.5;
+}
+
 .agreement-area {
   display: flex;
   align-items: flex-start;

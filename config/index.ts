@@ -19,8 +19,11 @@ const pdfiumAssets: Plugin = {
   },
   transform(code, id) {
     if (id !== pdfiumBrowser) return
-    // 小程序通过 WXWebAssembly 加载分包资源。保留 import.meta.url 会让 Rollup 在模块初始化时调用 require('url')。
-    return code
+    // 小程序逻辑层没有标准 WebAssembly，只有 WXWebAssembly；Emscripten 的检测会打印
+    // “no native wasm support detected”。在模块初始化前把标准对象指向 WXWebAssembly。
+    // 保留 import.meta.url 会让 Rollup 在模块初始化时调用 require('url')，这里一并替换。
+    const webAssemblyShim = "if (typeof globalThis !== 'undefined' && typeof globalThis.WebAssembly === 'undefined' && typeof WXWebAssembly !== 'undefined') { globalThis.WebAssembly = WXWebAssembly; }\n"
+    return webAssemblyShim + code
       .replace("new URL('pdfium.wasm', import.meta.url).href", JSON.stringify(`/${pdfiumAsset}`))
       .replace(/\bimport\.meta\.url\b/g, "''")
   },

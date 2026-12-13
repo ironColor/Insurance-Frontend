@@ -70,7 +70,7 @@ export async function openPdfPreview(data: ArrayBuffer): Promise<PdfPreview> {
         try {
           const pageWidth = module.FPDF_GetPageWidthF(page)
           const pageHeight = module.FPDF_GetPageHeightF(page)
-          const scale = Math.min(2, 1440 / pageWidth, 1920 / pageHeight)
+          const scale = Math.min(1.6, 1200 / pageWidth, 1600 / pageHeight)
           const width = Math.ceil(pageWidth * scale)
           const height = Math.ceil(pageHeight * scale)
           if (!(width > 0 && height > 0)) throw new Error('PDF 页面尺寸无效')

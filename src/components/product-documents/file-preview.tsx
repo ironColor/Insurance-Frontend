@@ -9,6 +9,7 @@ import './file-preview.css'
 
 export default function ProductFilePreview({ document, onClose }: { document: ProductDocument; onClose: () => void }) {
   const [imageFailed, setImageFailed] = useState(false)
+  const [pdfFailed, setPdfFailed] = useState(false)
   const [opening, setOpening] = useState(false)
   const openingOriginal = useRef(false)
   const imageUrl = getDocumentImageUrl(document)
@@ -46,14 +47,14 @@ export default function ProductFilePreview({ document, onClose }: { document: Pr
           <Text className='product-file-preview__title'>{title}</Text>
           <Button className='product-file-preview__close' disabled={opening} onClick={close}>关闭</Button>
         </View>
-        {pdfUrl ? <ProductPdfPreview url={pdfUrl} /> : visibleImageUrl ? (
+        {pdfUrl ? <ProductPdfPreview url={pdfUrl} onStatusChange={setPdfFailed} /> : visibleImageUrl ? (
           <ScrollView className='product-file-preview__body' scrollY>
             <Image className='product-file-preview__image' src={visibleImageUrl} mode='widthFix' onError={() => setImageFailed(true)} />
           </ScrollView>
         ) : <Text className='product-file-preview__status'>{status}</Text>}
-        <View className='product-file-preview__footer'>
+        {(!pdfUrl || pdfFailed) && <View className='product-file-preview__footer'>
           <Button className='product-file-preview__open' disabled={opening} loading={opening} onClick={() => void openOriginal()}>在微信中打开</Button>
-        </View>
+        </View>}
       </View>
     </View>
   )

@@ -46,6 +46,17 @@ export default function ProductIntroPage() {
   const images = pageConfig.media.images || []
   const hasImages = pageConfig.media.mode === 'images' && images.length > 0
   const agreements = pageConfig.agreements.length ? pageConfig.agreements : defaultProductAgreements
+  const products = config.products || []
+  const highlightProduct = products.find((product) => product.required) || products[0]
+  const highlightPlan = highlightProduct
+    ? highlightProduct.plans.find((plan) => plan.id === highlightProduct.defaultPlanId) || highlightProduct.plans[0]
+    : undefined
+  const highlightItems = (highlightPlan?.protections || [])
+    .filter((item) => {
+      const amount = item.amount.trim()
+      return Boolean(amount) && amount !== '-' && amount !== '—' && amount !== '无'
+    })
+    .slice(0, 4)
 
   const callService = () => {
     const phoneNumber = config.servicePhone.replace(/[\s-]/g, '')
@@ -119,6 +130,27 @@ export default function ProductIntroPage() {
             </View>
           )}
         </View>
+
+        {highlightProduct && highlightPlan && highlightItems.length > 0 && (
+          <View className='highlight-card'>
+            <View className='highlight-header'>
+              <View className='highlight-heading'>
+                <Text className='highlight-title'>保障亮点</Text>
+                <Text className='highlight-subtitle'>{highlightProduct.name} · {highlightPlan.name}</Text>
+              </View>
+              <Text className='highlight-badge'>示例方案</Text>
+            </View>
+            <View className='highlight-grid'>
+              {highlightItems.map((item, index) => (
+                <View className={`highlight-item${highlightItems.length === 1 ? ' highlight-item-full' : ''}`} key={`${item.name}-${index}`}>
+                  <Text className='highlight-name'>{item.name}</Text>
+                  <Text className='highlight-amount'>{item.amount}</Text>
+                </View>
+              ))}
+            </View>
+            <Text className='highlight-note'>不同方案保障额度不同，具体以方案页为准</Text>
+          </View>
+        )}
 
         {(config.servicePhone || pageConfig.serviceTime) && (
           <View className='service-card'>

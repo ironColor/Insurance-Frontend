@@ -14,7 +14,7 @@
   gap: 24px;
   color: #33475c;
   background: #f0f8fe;
-  font-size: 26px;
+  font-size: 30px;
   line-height: 1.6;
   text-align: left;
 }
@@ -46,7 +46,7 @@
   position: relative;
   display: block;
   color: rgba(255,255,255,.82);
-  font-size: 23px;
+  font-size: 31px;
   line-height: 1.6;
 }
 
@@ -78,7 +78,7 @@
   border-radius: 15px;
   color: #fff;
   background: linear-gradient(145deg,#56b5ed,#338dde);
-  font-size: 22px;
+  font-size: 26px;
   font-weight: 700;
 }
 
@@ -88,7 +88,7 @@
   flex: 1;
   overflow-wrap: anywhere;
   color: #263953;
-  font-size: 31px;
+  font-size: 37px;
   font-weight: 700;
 }
 
@@ -101,7 +101,7 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   color: #8a98a8;
-  font-size: 20px;
+  font-size: 25px;
 }
 
 .plan-tabs {
@@ -123,7 +123,7 @@
   border-radius: 14px;
   color: #76869a;
   background: #fbfdff;
-  font-size: 24px;
+  font-size: 29px;
   overflow-wrap: anywhere;
 }
 
@@ -150,7 +150,7 @@
   min-width: 0;
   padding-right: 20px;
   color: #516174;
-  font-size: 23px;
+  font-size: 29px;
   overflow-wrap: anywhere;
   flex: 1;
 }
@@ -159,7 +159,7 @@
   max-width: 45%;
   flex: 0 0 auto;
   color: #ae8d48;
-  font-size: 23px;
+  font-size: 29px;
   font-weight: 600;
   overflow-wrap: anywhere;
   text-align: right;
@@ -171,26 +171,26 @@
   justify-content: center;
   height: 76px;
   color: #2897df;
-  font-size: 23px;
+  font-size: 29px;
 }
 
 .detail-arrow {
   margin-left: 10px;
-  font-size: 30px;
+  font-size: 32px;
 }
 
 .unselected-tip {
   padding: 34px 0;
   text-align: center;
   color: #9aa8b7;
-  font-size: 22px;
+  font-size: 28px;
 }
 
 .service-line {
   padding: 30px 0 8px;
   text-align: center;
   color: #8a98a8;
-  font-size: 21px;
+  font-size: 26px;
 }
 
 .service-phone {
@@ -221,37 +221,37 @@
 
 .currency {
   color: #35a3e9;
-  font-size: 25px;
+  font-size: 27px;
 }
 
 .premium-value {
   color: #35a3e9;
-  font-size: 42px;
+  font-size: 46px;
   font-weight: 700;
 }
 
 .premium-detail {
   margin-top: 2px;
   color: #318fd3;
-  font-size: 19px;
+  font-size: 27px;
 }
 
 .fee-sheet { max-height: 65vh; }
-.fee-line { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 24px 0; border-bottom: 1px solid #edf1f4; color: #35485c; font-size: 25px; }
-.fee-line-note { display: block; margin-top: 8px; color: #94a1ad; font-size: 19px; }
+.fee-line { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 24px 0; border-bottom: 1px solid #edf1f4; color: #35485c; font-size: 29px; }
+.fee-line-note { display: block; margin-top: 8px; color: #94a1ad; font-size: 23px; }
 .fee-line-total { border: 0; color: #278edc; font-weight: 700; }
 
 .insure-now-button {
   width: 260px;
-  height: 82px;
+  height: 88px;
   margin: 0;
   border: 0;
-  border-radius: 42px;
+  border-radius: 44px;
   color: #fff;
   background: linear-gradient(90deg,#53b8ef,#2b91e4);
   box-shadow: 0 10px 22px rgba(43,145,228,.24);
-  font-size: 29px;
-  line-height: 82px;
+  font-size: 32px;
+  line-height: 88px;
 }
 
 .insure-now-button::after,
@@ -294,7 +294,7 @@
   overflow-wrap: anywhere;
   display: block;
   color: #27394f;
-  font-size: 31px;
+  font-size: 35px;
   font-weight: 700;
 }
 
@@ -302,7 +302,7 @@
   display: block;
   margin-top: 7px;
   color: #8190a1;
-  font-size: 20px;
+  font-size: 24px;
 }
 
 .sheet-close {
@@ -329,11 +329,11 @@
   border-radius: 14px;
   color: #657589;
   background: #f5faff;
-  font-size: 22px;
+  font-size: 28px;
   line-height: 1.7;
 }
 
-.sheet-button { box-sizing: border-box; display: flex; align-items: center; justify-content: center; width: 100%; height: 88px; min-height: 88px; margin: 20px 0 0; padding: 16px 24px; flex: 0 0 88px; border: 0; border-radius: 44px; color: #fff; background: linear-gradient(135deg, #5a9ef7, #347fea); font-size: 27px; font-weight: 500; line-height: 1.5; }
+.sheet-button { box-sizing: border-box; display: flex; align-items: center; justify-content: center; width: 100%; height: 88px; min-height: 88px; margin: 20px 0 0; padding: 16px 24px; flex: 0 0 88px; border: 0; border-radius: 44px; color: #fff; background: linear-gradient(135deg, #5a9ef7, #347fea); font-size: 31px; font-weight: 500; line-height: 1.5; }
 
 .extra-plan-option { border: 1px solid #dce7f4; border-radius: 16px; }
 .extra-plan-option::after { border: 0; }
