@@ -11,7 +11,7 @@
   border-radius: 14px;
   color: #6d8095;
   background: #e9f6ff;
-  font-size: 21px;
+  font-size: 24px;
   line-height: 1.6;
 }
 
@@ -45,7 +45,7 @@
   display: block;
   padding: 24px 0 16px;
   color: #253951;
-  font-size: 32px;
+  font-size: 34px;
   font-weight: 700;
   letter-spacing: 3px;
 }
@@ -57,14 +57,14 @@
 .form-row {
   display: flex;
   align-items: center;
-  min-height: 98px;
+  min-height: 104px;
 }
 
 .form-label {
-  width: 190px;
+  width: 200px;
   flex: 0 0 auto;
   color: #4f6074;
-  font-size: 24px;
+  font-size: 26px;
 }
 
 .required-mark {
@@ -76,7 +76,7 @@
   min-width: 0;
   height: 82px;
   color: #293b50;
-  font-size: 24px;
+  font-size: 26px;
   text-align: right;
   flex: 1;
 }
@@ -84,7 +84,7 @@
 .form-placeholder {
   overflow: hidden;
   color: #b0bac5;
-  font-size: 23px;
+  font-size: 25px;
   text-align: right;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -94,7 +94,7 @@
 .form-value {
   overflow: hidden;
   color: #293b50;
-  font-size: 23px;
+  font-size: 25px;
   text-align: right;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -118,7 +118,7 @@
   gap: 8px;
   padding: 0 0 18px;
   color: #d95752;
-  font-size: 21px;
+  font-size: 23px;
   line-height: 1.5;
 }
 
@@ -145,7 +145,7 @@
 .privacy-tip {
   padding: 4px 20px 20px;
   color: #95a2b0;
-  font-size: 20px;
+  font-size: 23px;
   line-height: 1.6;
 }
 
@@ -170,32 +170,32 @@
 
 .premium-symbol {
   color: #3da7e9;
-  font-size: 24px;
+  font-size: 26px;
 }
 
 .premium-number {
   color: #3da7e9;
-  font-size: 40px;
+  font-size: 44px;
   font-weight: 700;
 }
 
 .detail-trigger {
   margin-top: 2px;
   color: #489bd7;
-  font-size: 20px;
+  font-size: 23px;
   text-decoration: underline;
 }
 
 .submit-insure-button {
   width: 278px;
-  height: 82px;
+  height: 86px;
   margin: 0;
   border: 0;
   border-radius: 43px;
   color: #fff;
   background: linear-gradient(90deg,#55b8ef,#2e91e5);
-  font-size: 28px;
-  line-height: 82px;
+  font-size: 31px;
+  line-height: 86px;
 }
 
 .submit-insure-button::after,
@@ -348,10 +348,18 @@
 .read-close::after { border: 0; }
 .read-footer { flex: 0 0 auto; padding-top: 20px; border-top: 1px solid #f0f2f5; }
 
-.read-content {
-  height: 0;
+.read-body {
+  position: relative;
+  display: flex;
+  flex: 1 1 0%;
   min-height: 0;
-  flex: 1;
+  flex-direction: column;
+}
+
+.read-content {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
 }
 
 .read-content-title {
@@ -396,6 +404,19 @@
   background: #fff8df;
 }
 
+.read-important-float {
+  position: absolute;
+  z-index: 6;
+  right: 8px;
+  bottom: 12px;
+  left: 8px;
+  box-sizing: border-box;
+  max-height: 28vh;
+  margin: 0;
+  overflow-y: auto;
+  box-shadow: 0 12px 32px rgba(80, 60, 20, .18);
+}
+
 .read-important-title {
   display: block;
   margin-bottom: 6px;
@@ -437,6 +458,8 @@
   color: #fff;
   background: linear-gradient(90deg,#53b5ed,#2e91e5);
 }
+
+.read-content-with-notice .read-document-body { padding-bottom: 34vh; }
 
 .read-document-body { padding: 24px 6px 28px; }
 

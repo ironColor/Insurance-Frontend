@@ -52,8 +52,7 @@ function InsureContent({ productConfig, initialDraft }: { productConfig: Product
   useDidHide(() => setReadingActive(false))
   const requiresScroll = readRule.mode === 'scroll' || readRule.requireScroll === true
   const externalScrollRequired = Boolean(currentRead && currentRead.contentType !== 'text' && requiresScroll)
-  const hasInlineImages = currentRead?.content.some((html) => /<img\b/i.test(html))
-    || (showImportantNotices && importantNotices.some((notice) => notice.contentType === 'text' && notice.content.some((html) => /<img\b/i.test(html))))
+  const hasInlineImages = Boolean(currentRead?.content.some((html) => /<img\b/i.test(html)))
 
   const feeItems = useMemo(() => productConfig.products.flatMap((product) => {
     const plan = product.plans.find((item) => item.id === draft.selectedPlans[product.id])
@@ -271,14 +270,9 @@ function InsureContent({ productConfig, initialDraft }: { productConfig: Product
               {readRule.mode === 'timer' && remaining > 0 && <Text className='read-countdown'>{remaining}s</Text>}
               <Button className='read-close' aria-label='关闭阅读弹窗' onClick={() => setReadVisible(false)}>×</Button>
             </View>
-            <ScrollView key={currentRead.id} className='read-content' scrollY onScrollToLower={() => setScrolledToEnd(true)} lowerThreshold={12}>
+            <View className='read-body'>
+            <ScrollView key={currentRead.id} className={`read-content${showImportantNotices ? ' read-content-with-notice' : ''}`} scrollY onScrollToLower={() => setScrolledToEnd(true)} lowerThreshold={12}>
               <View className={`read-document-body${requiresScroll && hasInlineImages ? ' read-document-body-with-images' : ''}`}>
-                {showImportantNotices && <View className='read-important-notice'>
-                  {importantNotices.map(notice => <View key={notice.id}>
-                    <Text className='read-important-title'>{notice.title}：</Text>
-                    {notice.contentType === 'text' ? notice.content.map((paragraph, index) => <RichText className='read-important-paragraph' key={index} nodes={paragraph} />) : <Button className='ui-secondary-button' onClick={() => void openProductDocument(notice).catch(() => undefined)}>查看文件</Button>}
-                  </View>)}
-                </View>}
                 <Text className='read-content-title'>{currentRead.title}</Text>
                 {currentRead.contentType === 'text' ? currentRead.content.map((paragraph, index) => <RichText className='read-paragraph' key={index} nodes={paragraph} />) : <Button className='ui-secondary-button' hoverClass='ui-button-hover' onClick={async () => {
                   try {
@@ -290,6 +284,13 @@ function InsureContent({ productConfig, initialDraft }: { productConfig: Product
                 }}>打开文件阅读</Button>}
               </View>
             </ScrollView>
+            {showImportantNotices && <View className='read-important-notice read-important-float'>
+              {importantNotices.map(notice => <View key={notice.id}>
+                <Text className='read-important-title'>{notice.title}：</Text>
+                {notice.contentType === 'text' ? notice.content.map((paragraph, index) => <RichText className='read-important-paragraph' key={index} nodes={paragraph} />) : <Button className='ui-secondary-button' onClick={() => void openProductDocument(notice).catch(() => undefined)}>查看文件</Button>}
+              </View>)}
+            </View>}
+            </View>
             <View className='read-footer'>
               {externalScrollRequired && <Text className='read-rule-tip'>暂时无法完成该文件的阅读确认，请联系客服</Text>}
               <Button className={`read-button ${canCompleteRead ? 'read-button-enabled' : ''}`} disabled={!canCompleteRead} onClick={completeCurrentRead}>

@@ -351,85 +351,154 @@
 }
 
 .insure-confirm-dialog {
-  width: 680px;
-  max-width: 100%;
-  padding: 48px 60px 40px;
-  border-radius: 32px;
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 680px;
+  margin-bottom: 0;
+  padding: 38px 34px 28px;
+  border-radius: 28px;
   background: #fff;
   box-shadow: 0 18px 56px rgba(29,55,85,.16);
   text-align: center;
 }
 
-.insure-confirm-icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 72px;
-  height: 72px;
-  margin: 0 auto;
-  border-radius: 50%;
-  color: #fff;
-  background: linear-gradient(135deg, #c5e5ff, #a7ceff);
-  box-shadow: 0 12px 24px rgba(111,165,235,.18);
-  font-family: Georgia, 'Times New Roman', serif;
-  font-size: 52px;
-  font-weight: 700;
+.insure-confirm-close {
+  position: absolute;
+  top: 16px;
+  right: 22px;
+  color: #9aa7b5;
+  font-size: 38px;
   line-height: 1;
+}
+
+.insure-confirm-company {
+  display: block;
+  margin: 6px 0 26px;
+  color: #3f566e;
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: 1px;
 }
 
 .insure-confirm-title {
   display: block;
-  margin-top: 26px;
-  color: #333;
-  font-size: 36px;
+  color: #2c4055;
+  font-size: 34px;
   font-weight: 700;
-  line-height: 50px;
+  line-height: 1.45;
 }
 
 .insure-confirm-copy {
   display: block;
   width: 100%;
   margin: 20px 0 0;
-  color: #777;
-  font-size: 30px;
-  line-height: 44px;
+  color: #607184;
+  font-size: 27px;
+  line-height: 1.75;
   text-align: center;
-  white-space: normal;
 }
 
-.insure-confirm-actions {
-  display: flex;
-  margin-top: 44px;
-  gap: 32px;
-}
-
-.insure-confirm-button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 0;
-  height: 80px;
-  margin: 0;
-  padding: 0 12px;
-  border: 0;
-  border-radius: 40px;
-  flex: 1;
-  font-size: 32px;
-  line-height: 1.4;
-}
-
-.insure-confirm-button::after {
-  border: 0;
-}
-
-.insure-confirm-cancel {
-  color: #666;
-  background: #f2f2f4;
-  box-shadow: 0 8px 18px rgba(40,50,68,.05);
+.insure-confirm-notice-link {
+  display: block;
+  margin-top: 14px;
+  color: #2b88c5;
+  font-size: 26px;
+  text-decoration: underline;
 }
 
 .insure-confirm-submit {
+  width: 100%;
+  height: 88px;
+  margin: 30px 0 0;
+  border: 0;
+  border-radius: 44px;
   color: #fff;
   background: linear-gradient(100deg, #5caaff, #2e7cf7);
   box-shadow: 0 10px 22px rgba(46,124,247,.23);
+  font-size: 31px;
+  line-height: 88px;
 }
+
+.insure-confirm-submit::after { border: 0; }
+
+.notice-sheet-mask {
+  position: fixed;
+  z-index: 120;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  background: rgba(18, 35, 52, .52);
+}
+
+.insure-notice-modal {
+  display: flex;
+  width: 100%;
+  max-height: calc(100% - env(safe-area-inset-top) - 24px);
+  flex-direction: column;
+  padding: 0 32px calc(28px + env(safe-area-inset-bottom));
+  border-radius: 30px 30px 0 0;
+  background: #fff;
+}
+
+.insure-notice-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 106px;
+  flex-shrink: 0;
+  border-bottom: 1px solid #edf1f5;
+}
+
+.insure-notice-title {
+  flex: 1;
+  padding: 20px 0;
+  color: #25364e;
+  font-size: 32px;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+.insure-notice-close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  flex-shrink: 0;
+  color: #69788b;
+  font-size: 44px;
+}
+
+.insure-notice-content {
+  height: 560px;
+  min-height: 0;
+  padding: 30px 0;
+}
+
+.insure-notice-text {
+  display: block;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  color: #536277;
+  font-size: 27px;
+  line-height: 1.9;
+  white-space: pre-wrap;
+}
+
+.insure-notice-text + .insure-notice-text { margin-top: 20px; }
+
+.insure-notice-button {
+  height: 82px;
+  margin: 22px 0 0;
+  flex-shrink: 0;
+  border: 0;
+  border-radius: 41px;
+  color: #fff;
+  background: linear-gradient(90deg, #239de6, #64c4ee);
+  font-size: 29px;
+  line-height: 82px;
+}
+
+.insure-notice-button::after { display: none; }

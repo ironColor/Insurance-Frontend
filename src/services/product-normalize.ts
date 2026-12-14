@@ -65,14 +65,18 @@ function stringList(value: unknown, separators: RegExp): string[] {
   return value.split(separators).map((item) => item.trim()).filter(Boolean)
 }
 
+function readStyles(item: ApiRecord): string[] {
+  return stringList(item.readStyle, /[,;；\n]/)
+}
+
 function readRule(item: ApiRecord): ProductReadRule | undefined {
   if (item.isForceRead === '0' || item.isForceRead === 0 || item.isForceRead === false) return undefined
-  const styles = stringList(item.readStyle, /[,;；\n]/)
-  if (styles.some((style) => style !== '1' && style !== '2')) throw new Error('阅读方式配置异常，请联系管理员')
+  const styles = readStyles(item)
+  if (styles.some((style) => style !== '1' && style !== '2' && style !== '3')) throw new Error('阅读方式配置异常，请联系管理员')
   const seconds = Number(item.readSeconds ?? 0)
   if (!Number.isFinite(seconds) || seconds < 0) throw new Error('阅读时长配置异常，请联系管理员')
-  if (styles.includes('2')) return { mode: 'timer', seconds: Math.ceil(seconds), requireScroll: styles.includes('1') }
-  if (styles.includes('1')) return { mode: 'scroll', seconds: 0 }
+  if (styles.includes('2')) return { mode: 'timer', seconds: Math.ceil(seconds), requireScroll: styles.includes('1') || styles.includes('3') }
+  if (styles.includes('1') || styles.includes('3')) return { mode: 'scroll', seconds: 0 }
   if (yes(item.isForceRead)) return { mode: 'timer', seconds: 0 }
   return undefined
 }
@@ -100,7 +104,8 @@ function documents(value: unknown, label: string): ProductDocument[] {
       fileName: contentType === 'file' ? text(item.fileName) : undefined,
       url: contentType === 'link' ? mediaUrl(item.contentUrl) : contentType === 'file' ? mediaUrl(item.filePath) : undefined,
       readRule: readRule(item),
-      important: item.isForceRead === '0' || item.isForceRead === 0 || item.isForceRead === false
+      important: item.isForceRead === '0' || item.isForceRead === 0 || item.isForceRead === false,
+      floating: readStyles(item).includes('3')
     }
   })
 }

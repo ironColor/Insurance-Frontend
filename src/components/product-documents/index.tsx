@@ -52,22 +52,24 @@ export default function ProductDocuments({ documents }: { documents: ProductDocu
   return (
     <>
       <View className='product-documents'>
-        <ScrollView className='product-document-tabs' scrollX scrollIntoView={`product-document-tab-${documents.indexOf(selected)}`} scrollWithAnimation>
-          <View className='product-document-tabs-track'>
-            {documents.map((document, index) => {
-              const label = typeLabels?.get(document.agreementType ?? '') || '产品文件'
-              return (
-                <Button
-                  id={`product-document-tab-${index}`}
-                  key={document.id}
-                  className={`product-document-tab${document.id === selected.id ? ' product-document-tab-active' : ''}`}
-                  ariaLabel={label}
-                  onClick={() => setSelectedId(document.id)}
-                >{label}</Button>
-              )
-            })}
-          </View>
-        </ScrollView>
+        <View className='product-document-tabs-sticky'>
+          <ScrollView className='product-document-tabs' scrollX scrollIntoView={`product-document-tab-${documents.indexOf(selected)}`} scrollWithAnimation>
+            <View className='product-document-tabs-track'>
+              {documents.map((document, index) => {
+                const label = typeLabels?.get(document.agreementType ?? '') || '产品文件'
+                return (
+                  <Button
+                    id={`product-document-tab-${index}`}
+                    key={document.id}
+                    className={`product-document-tab${document.id === selected.id ? ' product-document-tab-active' : ''}`}
+                    ariaLabel={label}
+                    onClick={() => setSelectedId(document.id)}
+                  >{label}</Button>
+                )
+              })}
+            </View>
+          </ScrollView>
+        </View>
         <View key={selected.id} className='product-document-content'>
           {selected.contentType === 'text' ? (
             selected.content.length

@@ -65,6 +65,8 @@ export type ProductDocument = {
   fileName?: string
   readRule?: ProductReadRule
   important?: boolean
+  /** readStyle 含 3 时，重要提示以悬浮层展示。 */
+  floating?: boolean
 }
 
 export type ForceReadItem = ProductDocument

@@ -1,6 +1,6 @@
 import { Button, RichText, ScrollView, Text, View } from '@tarojs/components'
 import Taro from '@tarojs/taro'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 
 import {
   calculatePremium,
@@ -12,10 +12,13 @@ import {
   ProductItem,
   ProductPlan,
   ProductConfig,
+  ProductDocument,
   SelectedPlanMap
 } from '../../services/product'
 
+import { fetchDictionary } from '../../services/api'
 import { useProductConfig } from '../../hooks/use-product'
+import { openProductDocument } from '../../services/product-document'
 import { buildProductUrl } from '../../services/product-entry'
 import ProductDocuments from '../../components/product-documents'
 import { fitPlanDetailHtml } from './detail-html'
@@ -40,8 +43,22 @@ function PlanContent({ productConfig, shareUser }: { productConfig: ProductConfi
   const [morePlans, setMorePlans] = useState<ProductItem | null>(null)
   const [feeVisible, setFeeVisible] = useState(false)
   const [insureConfirmVisible, setInsureConfirmVisible] = useState(false)
+  const [activeNotice, setActiveNotice] = useState<ProductDocument | null>(null)
+  const [agreementTypeLabels, setAgreementTypeLabels] = useState<ReadonlyMap<string, string>>()
   const totalPremium = useMemo(() => calculatePremium(productConfig, selections), [productConfig, selections])
   const productDocuments = productConfig.intro.documents ?? []
+  useEffect(() => {
+    let active = true
+    void fetchDictionary('pro_agreement_type').then(rows => {
+      if (active) setAgreementTypeLabels(new Map(rows.map(row => [row.dictValue, row.dictLabel])))
+    }).catch(() => {
+      // 字典不可用时仍按标题匹配客户告知书。
+    })
+    return () => { active = false }
+  }, [])
+  const noticeAgreement = (['客户告知书', '投保须知'] as const)
+    .map((type) => productConfig.intro.agreements.find((item) => (item.title.includes(type.replace('书', '')) || agreementTypeLabels?.get(item.agreementType ?? '') === type) && (item.content.length > 0 || Boolean(item.url))))
+    .find(Boolean)
   const choosePlan = (product: ProductItem, planId: string) => {
     setSelections((current) => ({
       ...current,
@@ -71,6 +88,11 @@ function PlanContent({ productConfig, shareUser }: { productConfig: ProductConfi
     const draft: InsuranceDraft = { productId: productConfig.id, productConfig, shareUser, selectedPlans: selections, totalPremium, formValues: samePlans ? savedDraft.formValues || {} : {} }
     Taro.setStorageSync(INSURANCE_DRAFT_KEY, draft)
     Taro.navigateTo({ url: buildProductUrl('/pages/insure/index', productConfig.id, shareUser) })
+  }
+
+  const openCustomerNotice = (notice: ProductDocument) => {
+    if (notice.contentType === 'text') setActiveNotice(notice)
+    else void openProductDocument(notice).catch(() => Taro.showToast({ title: '文件打开失败，请重试', icon: 'none' }))
   }
 
   return (
@@ -140,15 +162,31 @@ function PlanContent({ productConfig, shareUser }: { productConfig: ProductConfi
       </View>
 
       {insureConfirmVisible && (
-        <View className='insure-confirm-mask' catchMove>
-          <View className='insure-confirm-dialog' ariaRole='dialog' ariaLabel='温馨提示'>
-            <View className='insure-confirm-icon'><Text>i</Text></View>
-            <Text className='insure-confirm-title'>温馨提示</Text>
-            <Text className='insure-confirm-copy'>您即将进入投保流程，请准备好投保人与被保险人的身份信息。</Text>
-            <View className='insure-confirm-actions'>
-              <Button className='insure-confirm-button insure-confirm-cancel' hoverClass='ui-button-hover' onClick={() => setInsureConfirmVisible(false)}>再看看</Button>
-              <Button className='insure-confirm-button insure-confirm-submit' hoverClass='ui-button-hover' onClick={confirmInsuring}>去填写</Button>
+        <View className='insure-confirm-mask' catchMove onClick={() => setInsureConfirmVisible(false)}>
+          <View className='insure-confirm-dialog' ariaRole='dialog' ariaLabel='温馨提示' onClick={(event) => event.stopPropagation()}>
+            <Text className='insure-confirm-close' onClick={() => setInsureConfirmVisible(false)}>×</Text>
+            <Text className='insure-confirm-company'>诚安达保险销售服务股份有限公司</Text>
+            <Text className='insure-confirm-title'>温馨提示，您已进入投保流程</Text>
+            <Text className='insure-confirm-copy'>请仔细阅读投保须知、保险条款、免责声明等重要内容。为保障您的合法权益，您的操作轨迹将被记录。</Text>
+            {noticeAgreement && <Text className='insure-confirm-notice-link' onClick={() => openCustomerNotice(noticeAgreement)}>《{noticeAgreement.title || '客户告知书'}》</Text>}
+            <Button className='insure-confirm-submit' hoverClass='ui-button-hover' onClick={confirmInsuring}>我已阅读并同意，下一步</Button>
+          </View>
+        </View>
+      )}
+
+      {activeNotice && (
+        <View className='notice-sheet-mask' onClick={() => setActiveNotice(null)}>
+          <View className='insure-notice-modal' onClick={(event) => event.stopPropagation()}>
+            <View className='insure-notice-header'>
+              <Text className='insure-notice-title'>{activeNotice.title || '客户告知书'}</Text>
+              <View className='insure-notice-close' onClick={() => setActiveNotice(null)}>×</View>
             </View>
+            <ScrollView className='insure-notice-content' scrollY>
+              {activeNotice.content.length
+                ? activeNotice.content.map((html, index) => <RichText key={index} className='insure-notice-text' nodes={html} />)
+                : <Text className='insure-notice-text'>暂无内容</Text>}
+            </ScrollView>
+            <Button className='insure-notice-button' onClick={() => setActiveNotice(null)}>我知道了</Button>
           </View>
         </View>
       )}
