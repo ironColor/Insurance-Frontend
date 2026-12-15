@@ -105,16 +105,24 @@ function documents(value: unknown, label: string): ProductDocument[] {
   const ids = new Set<string>()
   return list(value, label).filter(visible).map((item) => {
     const contentType = item.contentType === '2' || item.contentType === 2 ? 'link' : item.contentType === '3' || item.contentType === 3 ? 'file' : 'text'
-    const content = text(item.contentText)
-    const title = text(item.name)
-    const links = contentType === 'link' && String(item.classify) === '3' ? productFileLinks(item.linkList, title) : []
     const styles = readStyles(item)
     const important = (styles.length === 1 && styles[0] === '3') || item.isForceRead === '0' || item.isForceRead === 0 || item.isForceRead === false
+    const content = text(item.contentText)
+    // 后台富文本常带近白色行内背景，重要提示统一使用黄底，去掉背景色避免文字出现白底块。
+    const visibleContent = important ? content.replace(/\sstyle=(["'])([\s\S]*?)\1/gi, (_match, quote: string, style: string) => {
+      const declarations = style
+        .split(';')
+        .map((declaration) => declaration.trim())
+        .filter((declaration) => declaration && !/^background(?:-color)?\s*:/i.test(declaration))
+      return declarations.length ? ` style=${quote}${declarations.join('; ')}${quote}` : ''
+    }) : content
+    const title = text(item.name)
+    const links = contentType === 'link' && String(item.classify) === '3' ? productFileLinks(item.linkList, title) : []
     return {
       id: identity(item, 'docId', label, ids),
       title,
       agreementType: text(item.agreementType).trim() || undefined,
-      content: content ? [content] : [],
+      content: visibleContent ? [visibleContent] : [],
       contentType,
       fileName: contentType === 'file' ? text(item.fileName) : undefined,
       url: contentType === 'link' ? links[0]?.url ?? mediaUrl(item.contentUrl) : contentType === 'file' ? mediaUrl(item.filePath) : undefined,

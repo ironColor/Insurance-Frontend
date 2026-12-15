@@ -7,6 +7,16 @@ import type { Plugin } from 'vite'
 import devConfig from './dev'
 import prodConfig from './prod'
 
+const agreementPdfBase64: Plugin = {
+  name: 'agreement-pdf-base64',
+  enforce: 'pre',
+  load(id) {
+    const [filePath, query] = id.split('?')
+    if (query !== 'base64' || !filePath.toLowerCase().endsWith('.pdf')) return null
+    return `export default ${JSON.stringify(readFileSync(filePath).toString('base64'))}`
+  }
+}
+
 const pdfiumBinary = require.resolve('@embedpdf/pdfium/pdfium.wasm')
 const pdfiumBrowser = join(dirname(pdfiumBinary), 'index.browser.js')
 const pdfiumAsset = 'pages/plan/pdfium.wasm.br'
@@ -55,7 +65,7 @@ const config: UserConfigExport<'vite'> = {
   framework: 'react',
   compiler: {
     type: 'vite',
-    vitePlugins: [pdfiumAssets],
+    vitePlugins: [agreementPdfBase64, pdfiumAssets],
     prebundle: {
       enable: false
     }

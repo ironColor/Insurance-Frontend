@@ -4,6 +4,7 @@ export default defineAppConfig({
     'pages/home/index',
     'pages/mine/index',
     'pages/claim-notice/index',
+    'pages/contacts/index',
     'pages/profile/index',
     'pages/avatar/index',
     'pages/index/index',
@@ -18,7 +19,10 @@ export default defineAppConfig({
     'pages/refund-status/index',
     'pages/qr-expired/index'
   ],
-  subPackages: [{ root: 'pages/plan', pages: ['index'] }],
+  subPackages: [
+    { root: 'pages/plan', pages: ['index'] },
+    { root: 'pages/agreements', pages: ['index'] }
+  ],
   lazyCodeLoading: 'requiredComponents',
   networkTimeout: {
     request: 60000,

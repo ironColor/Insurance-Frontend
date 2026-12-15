@@ -169,11 +169,17 @@ function DraftOrderConfirmation({ productId }: { productId?: string }) {
       <View className='confirm-tip'>请确认投保人、被保险人与方案信息无误。</View>
 
       <View className='confirm-action-bar'>
-        <View className='confirm-bar-links'>
-          <Button className='confirm-fee-trigger' hoverClass='ui-button-hover' onClick={() => setDetail('protections')}>查看保障</Button>
-          <Button className='confirm-fee-trigger' hoverClass='ui-button-hover' onClick={() => setDetail('fees')}>查看明细 ›</Button>
+        <View className='confirm-total'>
+          <View className='confirm-total-amount'>
+            <Text className='confirm-currency'>¥</Text>
+            <Text>{draft.totalPremium.toFixed(2)}</Text>
+          </View>
+          <Button className='confirm-detail-link' hoverClass='ui-button-hover' onClick={() => setDetail('fees')}>查看明细 ›</Button>
         </View>
-        <Button className='pay-button' onClick={pay}>立即支付</Button>
+        <View className='confirm-bar-actions'>
+          <Button className='confirm-protection-button' hoverClass='ui-button-hover' onClick={() => setDetail('protections')}>查看保障</Button>
+          <Button className='pay-button' onClick={pay}>立即支付</Button>
+        </View>
       </View>
 
       {detail && (

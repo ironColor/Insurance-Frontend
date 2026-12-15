@@ -1,0 +1,60 @@
+.agreement-pdf-page {
+  display: flex;
+  min-height: 100vh;
+  padding: 80px 48px;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  color: #55677c;
+  background: #ffffff;
+  text-align: center;
+}
+
+.agreement-pdf-title,
+.agreement-pdf-copy {
+  display: block;
+}
+
+.agreement-pdf-title {
+  color: #183654;
+  font-size: 34px;
+  font-weight: 600;
+}
+
+.agreement-pdf-copy {
+  margin-top: 16px;
+  font-size: 26px;
+  line-height: 1.6;
+}
+
+.agreement-pdf-actions {
+  display: flex;
+  margin-top: 44px;
+  gap: 24px;
+}
+
+.agreement-pdf-retry,
+.agreement-pdf-back {
+  width: 230px;
+  height: 82px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 41px;
+  font-size: 28px;
+  line-height: 82px;
+}
+
+.agreement-pdf-retry {
+  color: #ffffff;
+  background: #438ff5;
+}
+
+.agreement-pdf-back {
+  color: #438ff5;
+  background: #eaf3ff;
+}
+
+.agreement-pdf-button-hover {
+  opacity: 0.85;
+}

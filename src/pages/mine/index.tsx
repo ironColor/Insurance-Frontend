@@ -8,9 +8,15 @@ import ServiceShortcuts from '../../components/service-shortcuts'
 import { clearAuthSession, hasAuthSession } from '../../services/session'
 import { clearUserProfile, fetchUserProfile, getUserProfile, hasProfileUserId } from '../../services/profile'
 import { logoutFromServer } from '../../services/auth'
+import { openAgreementPdf, type AgreementPdfType } from '../../services/agreement-pdf'
 import { INSURANCE_DRAFT_KEY, INSURANCE_ORDERS_KEY } from '../../services/product'
 
 import './index.css'
+
+const mineAgreements: { key: AgreementPdfType; title: string }[] = [
+  { key: 'user-service', title: '用户协议' },
+  { key: 'privacy', title: '隐私政策' }
+]
 
 export default function MinePage() {
   const [profile, setProfile] = useState(getUserProfile)
@@ -68,7 +74,6 @@ export default function MinePage() {
         className='profile-hero'
         style={{ paddingTop: `${headerLayout.statusBarHeight + headerLayout.navigationHeight}px` }}
       >
-        <Text className='mine-hero-brand'>正方形保险</Text>
         <View className='mine-identity'>
           <View className='profile-avatar'>
             {profile.avatarUrl ? <Image className='profile-avatar-image' src={profile.avatarUrl} mode='aspectFill' /> : <Text>用</Text>}
@@ -91,11 +96,18 @@ export default function MinePage() {
             <Text className='mine-menu-name'>个人信息</Text>
             <Text className='mine-menu-arrow'>›</Text>
           </View>
-          <View className='mine-menu-row' onClick={() => Taro.showToast({ title: '客服暂时无法接通，请稍后重试', icon: 'none' })}>
+          <View className='mine-menu-row' onClick={() => Taro.navigateTo({ url: '/pages/contacts/index' })}>
             <View className='mine-menu-icon'>话</View>
-            <Text className='mine-menu-name'>客服电话</Text>
+            <Text className='mine-menu-name'>联系我们</Text>
             <Text className='mine-menu-arrow'>›</Text>
           </View>
+          {mineAgreements.map((agreement) => (
+            <View className='mine-menu-row' key={agreement.key} onClick={() => openAgreementPdf(agreement.key)}>
+              <View className='mine-menu-icon'>{agreement.key === 'privacy' ? '隐' : '用'}</View>
+              <Text className='mine-menu-name'>{agreement.title}</Text>
+              <Text className='mine-menu-arrow'>›</Text>
+            </View>
+          ))}
         </View>
 
         <Button className='logout-button' hoverClass='logout-button-hover' onClick={logout}>
