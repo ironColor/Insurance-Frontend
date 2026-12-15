@@ -62,6 +62,7 @@
 .order-amount-label { color: #97a6b6; font-size: 20px; }
 .order-price { color: #3b86ea; font-size: 34px; font-weight: 700; line-height: 1.4; word-break: break-all; }
 .order-action { display: flex; align-items: center; justify-content: center; height: 64px; margin: 0; padding: 0 28px; flex: 0 0 auto; border: 1px solid #88b4f1; border-radius: 34px; color: #438ce9; background: #fff; font-size: 24px; line-height: 1; }
+.order-action[disabled] { border-color: #dce3eb; color: #94a1b0; background: #f2f5f8; }
 .orders-list-footer { display: flex; align-items: center; justify-content: center; padding: 16px 24px 20px; flex-direction: column; gap: 18px; text-align: center; }
 .orders-more-loading { display: flex; align-items: center; justify-content: center; gap: 14px; color: #95a6b8; font-size: 23px; }
 .orders-spinner-small { width: 28px; height: 28px; border-width: 3px; }

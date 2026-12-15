@@ -1,7 +1,7 @@
 import { Button, Input, Text, View } from '@tarojs/components'
 import Taro, { useDidShow } from '@tarojs/taro'
 import { useRef, useState } from 'react'
-import { fetchOrders, loadOrderDictionaries, message, money, orderPaymentFilters, ServerOrder } from '../../services/order'
+import { fetchOrders, loadOrderDictionaries, message, money, orderPaymentFilters, refundPermissionBlockReason, ServerOrder } from '../../services/order'
 import { useOrderLifecycle } from '../../hooks/use-order-lifecycle'
 import './index.css'
 
@@ -133,6 +133,8 @@ export default function OrdersPage() {
       {orders.map(order => {
         const hasRefundDetails = !!order.refundList?.length || [order.orderStatus, order.payStatus].some((value) => value === 'REFUNDING' || value === 'REFUNDED')
         const detailPage = hasRefundDetails ? 'refund-status' : 'order-detail'
+        const showRefund = !hasRefundDetails && order.orderStatus === 'PAID'
+        const refundDisabled = showRefund && Boolean(refundPermissionBlockReason(order))
         const failedPayment = tabs.some(tab => tab.key === 'failed' && tab.value !== undefined && tab.value === order.payStatus)
         const status = failedPayment ? { label: '支付失败', tone: 'failed' } : statusLabels[order.orderStatus || ''] || { label: '状态待确认', tone: 'neutral' }
         return <View className='order-card' key={order.orderNo}>
@@ -154,7 +156,9 @@ export default function OrdersPage() {
             <View className='order-amount'><Text className='order-amount-label'>订单金额</Text><Text className='order-price'>{money(order.totalAmount)}</Text></View>
             <View className='order-card-actions'>
               {!hasRefundDetails && order.orderStatus === 'NOTPAY' && <Button className='order-action' hoverClass='orders-button-hover' onClick={() => Taro.navigateTo({ url: `/pages/order-confirm/index?orderNo=${encodeURIComponent(order.orderNo)}` })}>{failedPayment ? '重新支付' : '继续支付'}</Button>}
-              {!hasRefundDetails && order.orderStatus === 'PAID' && <Button className='order-action' hoverClass='orders-button-hover' onClick={() => Taro.navigateTo({ url: `/pages/refund-apply/index?orderNo=${encodeURIComponent(order.orderNo)}` })}>申请退款</Button>}
+              {showRefund && <Button className='order-action' hoverClass='orders-button-hover' disabled={refundDisabled} onClick={() => {
+                if (!refundDisabled) void Taro.navigateTo({ url: `/pages/refund-apply/index?orderNo=${encodeURIComponent(order.orderNo)}` })
+              }}>申请退款</Button>}
               <Button className='order-action' hoverClass='orders-button-hover' onClick={() => Taro.navigateTo({ url: `/pages/${detailPage}/index?orderNo=${encodeURIComponent(order.orderNo)}` })}>查看详情</Button>
             </View>
           </View>

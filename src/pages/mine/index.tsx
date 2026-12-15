@@ -4,16 +4,13 @@ import { useEffect, useState } from 'react'
 
 import BottomNavigation from '../../components/bottom-navigation'
 import { getHeaderLayout } from '../../components/location-header'
+import ServiceShortcuts from '../../components/service-shortcuts'
 import { clearAuthSession, hasAuthSession } from '../../services/session'
 import { clearUserProfile, fetchUserProfile, getUserProfile, hasProfileUserId } from '../../services/profile'
 import { logoutFromServer } from '../../services/auth'
 import { INSURANCE_DRAFT_KEY, INSURANCE_ORDERS_KEY } from '../../services/product'
 
 import './index.css'
-
-const showDeveloping = (title: string) => {
-  Taro.showToast({ title: `${title}功能建设中`, icon: 'none' })
-}
 
 export default function MinePage() {
   const [profile, setProfile] = useState(getUserProfile)
@@ -85,39 +82,17 @@ export default function MinePage() {
       </View>
 
       <View className='mine-content'>
-        <View className='service-shortcuts'>
-          <View className='service-shortcut' onClick={() => Taro.navigateTo({ url: '/pages/orders/index' })}>
-            <View className='service-shortcut-icon service-blue'>▤</View>
-            <Text>订单保单</Text>
-          </View>
-          <View className='service-shortcut' onClick={() => Taro.navigateTo({ url: '/pages/claim-notice/index' })}>
-            <View className='service-shortcut-icon service-teal'>＋</View>
-            <Text>理赔须知</Text>
-          </View>
-          <View className='service-shortcut' onClick={() => showDeveloping('投诉建议')}>
-            <View className='service-shortcut-icon service-orange'>☷</View>
-            <Text>投诉建议</Text>
-          </View>
-          <View className='service-shortcut' onClick={() => showDeveloping('常见问题')}>
-            <View className='service-shortcut-icon service-purple'>?</View>
-            <Text>常见问题</Text>
-          </View>
-        </View>
+        <ServiceShortcuts />
 
         <View className='mine-account-heading'><Text>账户与帮助</Text><Text>资料与服务支持</Text></View>
         <View className='mine-menu'>
           <View className='mine-menu-row' onClick={() => Taro.navigateTo({ url: '/pages/profile/index' })}>
-            <View className='mine-menu-icon menu-blue'>人</View>
+            <View className='mine-menu-icon'>人</View>
             <Text className='mine-menu-name'>个人信息</Text>
             <Text className='mine-menu-arrow'>›</Text>
           </View>
-          <View className='mine-menu-row' onClick={() => showDeveloping('关于我们')}>
-            <View className='mine-menu-icon menu-teal'>盾</View>
-            <Text className='mine-menu-name'>关于我们</Text>
-            <Text className='mine-menu-arrow'>›</Text>
-          </View>
           <View className='mine-menu-row' onClick={() => Taro.showToast({ title: '客服暂时无法接通，请稍后重试', icon: 'none' })}>
-            <View className='mine-menu-icon menu-orange'>话</View>
+            <View className='mine-menu-icon'>话</View>
             <Text className='mine-menu-name'>客服电话</Text>
             <Text className='mine-menu-arrow'>›</Text>
           </View>

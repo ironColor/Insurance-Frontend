@@ -126,55 +126,6 @@
   background: #edf5ff;
 }
 
-.service-shortcuts {
-  display: grid;
-  padding: 28px 20px 24px;
-  border-radius: 22px;
-  background: #ffffff;
-  box-shadow: 0 14px 40px rgba(48, 104, 167, 0.1);
-  grid-template-columns: repeat(4, 1fr);
-}
-
-.service-shortcut {
-  display: flex;
-  align-items: center;
-  color: #4a5a6f;
-  font-size: 21px;
-  flex-direction: column;
-}
-
-.service-shortcut-icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 68px;
-  height: 68px;
-  margin-bottom: 14px;
-  border-radius: 18px;
-  color: #ffffff;
-  font-size: 29px;
-  font-weight: 700;
-}
-
-.service-blue,
-.menu-blue {
-  background: linear-gradient(145deg, #56a0ff, #2974e7);
-}
-
-.service-teal,
-.menu-teal {
-  background: linear-gradient(145deg, #65cac8, #38a8b2);
-}
-
-.service-orange,
-.menu-orange {
-  background: linear-gradient(145deg, #e5b57f, #c9935b);
-}
-
-.service-purple {
-  background: linear-gradient(145deg, #916be3, #693bd2);
-}
-
 .mine-menu {
   margin-top: 24px;
   padding: 0 26px;
@@ -234,16 +185,9 @@
 .mine-content { margin-top: -48px; padding: 0 28px 28px; }
 .mine-account-heading { display: flex; align-items: baseline; justify-content: space-between; margin: 34px 3px 18px; color: #183654; font-size: 29px; font-weight: 700; }
 .mine-account-heading text + text { color: #95a6b7; font-size: 21px; font-weight: 400; }
-.service-shortcuts { padding: 29px 13px 27px; border: 1px solid #e9f0f8; border-radius: 25px; box-shadow: 0 12px 30px rgba(32, 72, 112, .06); }
-.service-shortcut { color: #3c536b; font-size: 20px; font-weight: 600; }
-.service-shortcut-icon { width: 76px; height: 76px; margin-bottom: 13px; border-radius: 23px; font-size: 31px; }
-.service-blue, .menu-blue,
-.service-teal, .menu-teal,
-.service-orange, .menu-orange,
-.service-purple { color: #438ff5; background: #e8f2ff; }
 .mine-menu { margin-top: 0; padding: 0 25px; border: 1px solid #e9f0f8; border-radius: 25px; background: #fff; box-shadow: 0 12px 30px rgba(32, 72, 112, .045); }
 .mine-menu-row { min-height: 110px; }
-.mine-menu-icon { width: 62px; height: 62px; border-radius: 19px; font-size: 24px; }
+.mine-menu-icon { width: 62px; height: 62px; border-radius: 19px; color: #438ff5; background: #e8f2ff; font-size: 24px; }
 .mine-menu-name { margin-left: 22px; color: #29445f; font-size: 26px; font-weight: 600; }
 .mine-menu-arrow { color: #a5b5c5; font-size: 38px; }
 .logout-button { height: 90px; margin-top: 32px; border: 1px solid #e3edf7; border-radius: 22px; color: #438ff5; background: #fff; box-shadow: none; font-size: 25px; line-height: 90px; }

@@ -8,6 +8,7 @@ export type ServerOrder = {
   orderId?: string | number; orderNo: string; productId?: string | number
   productName?: string; productTitle?: string; totalAmount?: number | string; payAmount?: number | string; discountAmount?: number | string
   orderStatus?: string; payStatus?: string; policyStatus?: string; policyNo?: string
+  isCanRefund?: string | number | null
   policyEffectiveDate?: string; policyExpiryDate?: string; createTime?: string; payTime?: string
   orderData?: string; fieldData?: string | null; expireTime?: string; refundList?: RefundRecord[]
   pay?: { paymentNo?: string; transactionId?: string; payChannel?: string; payChannelName?: string; payAmount?: number; payStatus?: string; payTime?: string }
@@ -71,7 +72,12 @@ export async function fetchChannels(productId: string | number): Promise<PayChan
 export async function cancelOrder(orderNo: string): Promise<void> {
   await apiRequest(`/pay/cancelOrder/${segment(orderNo)}`, 'GET')
 }
+export function refundPermissionBlockReason(order: ServerOrder): string {
+  return order.isCanRefund === '0' || order.isCanRefund === 0 ? '该订单暂不支持申请退款' : ''
+}
 export async function applyRefund(order: ServerOrder, refundReason: string, remark: string): Promise<void> {
+  const reason = refundPermissionBlockReason(order)
+  if (reason) throw new Error(reason)
   if (order.orderStatus !== 'PAID' || !refundReason.trim()) throw new Error('仅已支付订单可退款，且必须选择退款原因')
   const result = await apiRequest<{ success?: boolean; errorMsg?: string }>('/pay/applyRefund', 'POST', { orderNo: order.orderNo, refundAmount: amountYuan(order.payAmount), refundReason, remark, refundChannel: 1 })
   if (result?.success !== true) throw new Error(result?.errorMsg || '退款申请结果未确认，请查询订单后再操作')

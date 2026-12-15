@@ -4,16 +4,13 @@ import { useEffect, useRef, useState } from 'react'
 
 import BottomNavigation from '../../components/bottom-navigation'
 import LocationHeader from '../../components/location-header'
+import ServiceShortcuts from '../../components/service-shortcuts'
 import fallbackBanner from '../../assets/images/home-insurance-banner.jpg'
 import { fetchHomeData, fetchHomeProducts, homeProductId, HomeBanner, HomeProduct, InsuranceCompany, resolveMediaUrl } from '../../services/home'
 import { buildProductUrl } from '../../services/product-entry'
 import { hasAuthSession } from '../../services/session'
 
 import './index.css'
-
-const showDeveloping = (title: string) => {
-  Taro.showToast({ title: `${title}功能建设中`, icon: 'none' })
-}
 
 export default function HomePage() {
   const [banners, setBanners] = useState<HomeBanner[]>([])
@@ -124,11 +121,8 @@ export default function HomePage() {
 
       <View className='home-content'>
         <View className='home-intro'>
-          <View>
-            <Text className='home-intro-kicker'>正方形保险 · 安心服务</Text>
-            <Text className='home-intro-title'>为每一份成长，添一份保障</Text>
-          </View>
-          <View className='home-intro-mark'>保</View>
+          <Text className='home-intro-kicker'>正方形保险 · 安心服务</Text>
+          <Text className='home-intro-title'>为每一份成长，添一份保障</Text>
         </View>
         {banners.length > 0 ? (
           <Swiper className='hero-banner' circular autoplay indicatorDots>
@@ -142,26 +136,7 @@ export default function HomePage() {
         {homeError && <View className='home-error'><Text>{homeError}</Text><Text className='home-retry' onClick={() => void loadHome()}>重新加载 ›</Text></View>}
 
         <View className='home-section-label'><Text>常用服务</Text><Text className='home-section-caption'>所需服务，快速直达</Text></View>
-        <View className='quick-entry-grid'>
-          <View className='quick-entry' onClick={() => Taro.navigateTo({ url: '/pages/orders/index' })}>
-            <View className='quick-entry-icon quick-entry-blue'>
-              <Text className='quick-entry-symbol'>▤</Text>
-            </View>
-            <Text className='quick-entry-name'>订单保单</Text>
-          </View>
-          <View className='quick-entry' onClick={() => Taro.navigateTo({ url: '/pages/claim-notice/index' })}>
-            <View className='quick-entry-icon quick-entry-teal'>
-              <Text className='quick-entry-symbol'>＋</Text>
-            </View>
-            <Text className='quick-entry-name'>理赔须知</Text>
-          </View>
-          <View className='quick-entry' onClick={() => showDeveloping('常见问题')}>
-            <View className='quick-entry-icon quick-entry-orange'>
-              <Text className='quick-entry-symbol'>?</Text>
-            </View>
-            <Text className='quick-entry-name'>常见问题</Text>
-          </View>
-        </View>
+        <ServiceShortcuts />
 
         <View className='section-heading'>
           <View>
