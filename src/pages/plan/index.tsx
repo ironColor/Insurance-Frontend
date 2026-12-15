@@ -28,7 +28,7 @@ import './index.css'
 type DetailState = { product: ProductItem; plan: ProductPlan } | null
 
 export default function PlanPage() {
-  const { config, loading, error, reload, shareUser } = useProductConfig()
+  const { config, loading, error, reload, shareUser } = useProductConfig('plan')
   if (!config) return <View className='plan-page product-load-state ui-state'>
     <View className={loading ? 'ui-state-spinner' : 'ui-state-mark'}>{loading ? '' : '!'}</View>
     <Text className='ui-state-title'>{loading ? '正在加载产品方案…' : '产品方案暂时无法加载'}</Text>
@@ -162,10 +162,9 @@ function PlanContent({ productConfig, shareUser }: { productConfig: ProductConfi
       </View>
 
       {insureConfirmVisible && (
-        <View className='insure-confirm-mask' catchMove onClick={() => setInsureConfirmVisible(false)}>
+        <View className='sheet-mask insure-confirm-mask' catchMove onClick={() => setInsureConfirmVisible(false)}>
           <View className='insure-confirm-dialog' ariaRole='dialog' ariaLabel='温馨提示' onClick={(event) => event.stopPropagation()}>
             <Text className='insure-confirm-close' onClick={() => setInsureConfirmVisible(false)}>×</Text>
-            <Text className='insure-confirm-company'>诚安达保险销售服务股份有限公司</Text>
             <Text className='insure-confirm-title'>温馨提示，您已进入投保流程</Text>
             <Text className='insure-confirm-copy'>请仔细阅读投保须知、保险条款、免责声明等重要内容。为保障您的合法权益，您的操作轨迹将被记录。</Text>
             {noticeAgreement && <Text className='insure-confirm-notice-link' onClick={() => openCustomerNotice(noticeAgreement)}>《{noticeAgreement.title || '客户告知书'}》</Text>}

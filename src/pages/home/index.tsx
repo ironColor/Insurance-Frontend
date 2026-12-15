@@ -149,11 +149,11 @@ export default function HomePage() {
             </View>
             <Text className='quick-entry-name'>订单保单</Text>
           </View>
-          <View className='quick-entry' onClick={() => showDeveloping('理赔报案')}>
+          <View className='quick-entry' onClick={() => Taro.navigateTo({ url: '/pages/claim-notice/index' })}>
             <View className='quick-entry-icon quick-entry-teal'>
               <Text className='quick-entry-symbol'>＋</Text>
             </View>
-            <Text className='quick-entry-name'>理赔报案</Text>
+            <Text className='quick-entry-name'>理赔须知</Text>
           </View>
           <View className='quick-entry' onClick={() => showDeveloping('常见问题')}>
             <View className='quick-entry-icon quick-entry-orange'>

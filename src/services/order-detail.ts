@@ -18,8 +18,25 @@ const sorted = (value: unknown): Record<string, unknown>[] => Array.isArray(valu
 
 export type OrderDetailField = { name: string; label: string; value: string }
 export type OrderDetailSection = { name: string; fields: OrderDetailField[] }
-export type OrderDetailPlan = { name: string; company: string; plans: string }
+export type OrderDetailPlan = { name: string; company: string; plans: string; coverage?: string }
 export type OrderFieldLabel = { name: string; label: string; blockName?: string }
+
+export const DEFAULT_COVERAGE_PERIOD = '一年'
+
+function coverageDate(value: unknown): string | undefined {
+  if (typeof value !== 'string') return undefined
+  const date = value.trim().match(/^\d{4}-\d{2}-\d{2}(?=$|[ T])/)?.[0]
+  if (!date) return undefined
+  const parsed = new Date(`${date}T00:00:00.000Z`)
+  return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === date ? date : undefined
+}
+
+export function coveragePeriod(begin: unknown, end: unknown): string | undefined {
+  const start = coverageDate(begin)
+  const finish = coverageDate(end)
+  if ((!start && !finish) || (start && finish && start > finish)) return undefined
+  return `${start || '待确认'} 至 ${finish || '待确认'}`
+}
 
 export function orderFieldLabels(value: unknown, blockName?: string): OrderFieldLabel[] {
   return sorted(parse(value)).flatMap(field => {
@@ -49,7 +66,8 @@ export function parseOrderDetail(order: Pick<ServerOrder, 'orderData' | 'fieldDa
   })
   const plans: OrderDetailPlan[] = !record(data) ? [] : sorted(data.planGroupList).map(group => ({
     name: text(group.groupName, '保障方案'), company: text(group.insCompanyName),
-    plans: sorted(group.planList).map(plan => text(plan.planName)).join('、') || '—'
+    plans: sorted(group.planList).map(plan => text(plan.planName)).join('、') || '—',
+    coverage: coveragePeriod(group.guaranteeTimeBegin, group.guaranteeTimeEnd)
   }))
   return { productName: record(data) ? text(data.productName, '') : '', plans, sections, hasMissingLabels }
 }

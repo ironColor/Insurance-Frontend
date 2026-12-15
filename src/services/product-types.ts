@@ -21,6 +21,8 @@ export type ProductItem = {
   company: string
   classify?: string
   description?: string
+  guaranteeTimeBegin?: string
+  guaranteeTimeEnd?: string
   sort?: number
   required: boolean
   defaultPlanId: string | null
@@ -62,10 +64,11 @@ export type ProductDocument = {
   content: string[]
   contentType: 'text' | 'link' | 'file'
   url?: string
+  links?: { title: string; url: string }[]
   fileName?: string
   readRule?: ProductReadRule
   important?: boolean
-  /** readStyle 含 3 时，重要提示以悬浮层展示。 */
+  /** 阅读方式包含 3。单独配置 3 时作为悬浮的重要提示。 */
   floating?: boolean
 }
 

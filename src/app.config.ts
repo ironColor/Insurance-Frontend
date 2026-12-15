@@ -3,6 +3,7 @@ export default defineAppConfig({
     'pages/login/index',
     'pages/home/index',
     'pages/mine/index',
+    'pages/claim-notice/index',
     'pages/profile/index',
     'pages/avatar/index',
     'pages/index/index',

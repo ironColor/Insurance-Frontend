@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react'
 
 import { useOrder } from '../../hooks/use-order'
 import { amountYuan } from '../../services/order'
-import { parseOrderDetail } from '../../services/order-detail'
+import { coveragePeriod, DEFAULT_COVERAGE_PERIOD, parseOrderDetail } from '../../services/order-detail'
 import { orderActionBlockReason } from '../../services/order-safety'
 import { calculatePremium, getSelectedPlan, INSURANCE_DRAFT_KEY, InsuranceDraft, isProductConfigSnapshot } from '../../services/product'
 import { buildProductUrl, decodeEntryValue } from '../../services/product-entry'
@@ -49,9 +49,7 @@ function ExistingOrderConfirmation() {
   let amount: number | undefined
   try { amount = amountYuan(order.payAmount) } catch { /* 金额缺失时允许刷新订单。 */ }
   const blockReason = orderActionBlockReason(order, 'pay') || (amount === undefined ? '应付金额暂时无法确认，请重新查询订单。' : '')
-  const period = [order.policyEffectiveDate, order.policyExpiryDate]
-    .filter((date): date is string => typeof date === 'string' && Boolean(date))
-    .map(date => date.slice(0, 10)).join(' 至 ')
+  const period = coveragePeriod(order.policyEffectiveDate, order.policyExpiryDate) || DEFAULT_COVERAGE_PERIOD
   const pay = () => {
     if (!isCurrent()) { void reload(); return }
     void Taro.navigateTo({ url: `/pages/payment/index?orderNo=${encodeURIComponent(order.orderNo)}` })
@@ -69,10 +67,13 @@ function ExistingOrderConfirmation() {
             <View className='summary-row'><Text>承保公司</Text><Text>{plan.company}</Text></View>
             <View className='summary-row'><Text>保障计划</Text><Text>{plan.plans}</Text></View>
             <View className='summary-row'><Text>缴费方式</Text><Text>全额缴纳</Text></View>
-            <View className='summary-row'><Text>保障期间</Text><Text>{period || '以正式保单为准'}</Text></View>
+            <View className='summary-row'><Text>保障期间</Text><Text>{plan.coverage || period}</Text></View>
           </View>
         ))}
-        {plans.length === 0 && <View className='summary-row'><Text>暂无保障方案信息</Text></View>}
+        {plans.length === 0 && <>
+          <View className='summary-row'><Text>保障期间</Text><Text>{period}</Text></View>
+          <View className='summary-row'><Text>暂无保障方案信息</Text></View>
+        </>}
       </View>
 
       {sections.map((section, index) => (
@@ -148,7 +149,7 @@ function DraftOrderConfirmation({ productId }: { productId?: string }) {
             <View className='summary-row'><Text>承保公司</Text><Text>{product.company}</Text></View>
             <View className='summary-row'><Text>保障计划</Text><Text>{plan.name}</Text></View>
             <View className='summary-row'><Text>缴费方式</Text><Text>全额缴纳</Text></View>
-            <View className='summary-row'><Text>保障期间</Text><Text>以正式保单为准</Text></View>
+            <View className='summary-row'><Text>保障期间</Text><Text>{coveragePeriod(product.guaranteeTimeBegin, product.guaranteeTimeEnd) || DEFAULT_COVERAGE_PERIOD}</Text></View>
           </View>
         ))}
       </View>

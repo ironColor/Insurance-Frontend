@@ -75,6 +75,13 @@
   line-height: 1.6;
 }
 
+.product-document-open-list {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+
 .product-document-open {
   display: inline-flex;
   align-items: center;

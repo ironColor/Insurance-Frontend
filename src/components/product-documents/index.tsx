@@ -29,6 +29,9 @@ export default function ProductDocuments({ documents }: { documents: ProductDocu
 
   const selected = documents.find(document => document.id === selectedId) || documents[0]
   if (!selected) return null
+  const openEntries = selected.contentType === 'link' && selected.links?.length
+    ? selected.links.map((link, index) => ({ ...selected, id: `${selected.id}:${index}`, title: link.title, url: link.url }))
+    : [selected]
 
   const openDocument = async (document: ProductDocument) => {
     if (openingLink.current) return
@@ -76,9 +79,13 @@ export default function ProductDocuments({ documents }: { documents: ProductDocu
               ? selected.content.map((content, index) => <RichText key={index} className='product-document-text' nodes={content} />)
               : <Text className='product-document-empty'>暂无内容</Text>
           ) : (
-            <Button className='product-document-open' loading={openingLinkId === selected.id} disabled={openingLinkId !== null} onClick={() => void openDocument(selected)}>
-              {selected.fileName || selected.title}
-            </Button>
+            <View className='product-document-open-list'>
+              {openEntries.map((entry) => (
+                <Button key={entry.id} className='product-document-open' loading={openingLinkId === entry.id} disabled={openingLinkId !== null} onClick={() => void openDocument(entry)}>
+                  {entry.fileName || entry.title}
+                </Button>
+              ))}
+            </View>
           )}
         </View>
       </View>

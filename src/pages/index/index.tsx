@@ -13,7 +13,7 @@ import { buildProductUrl } from '../../services/product-entry'
 import './index.css'
 
 export default function ProductIntroPage() {
-  const { config, loading, error, reload, shareUser } = useProductConfig()
+  const { config, loading, error, reload, shareUser } = useProductConfig('intro')
   const [agreementAccepted, setAgreementAccepted] = useState(false)
   const [activeAgreement, setActiveAgreement] = useState<ProductDocument | null>(null)
   const [videoFailed, setVideoFailed] = useState(false)

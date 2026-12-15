@@ -90,9 +90,9 @@ export default function MinePage() {
             <View className='service-shortcut-icon service-blue'>▤</View>
             <Text>订单保单</Text>
           </View>
-          <View className='service-shortcut' onClick={() => showDeveloping('理赔报案')}>
+          <View className='service-shortcut' onClick={() => Taro.navigateTo({ url: '/pages/claim-notice/index' })}>
             <View className='service-shortcut-icon service-teal'>＋</View>
-            <Text>理赔报案</Text>
+            <Text>理赔须知</Text>
           </View>
           <View className='service-shortcut' onClick={() => showDeveloping('投诉建议')}>
             <View className='service-shortcut-icon service-orange'>☷</View>

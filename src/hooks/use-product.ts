@@ -1,11 +1,11 @@
 import Taro, { useRouter } from '@tarojs/taro'
 import { useEffect, useState } from 'react'
 
-import { decodeProductScene, fetchProductConfig, ProductConfig, ProductUnavailableError } from '../services/product'
+import { decodeProductScene, fetchProductConfig, type ProductConfig, type ProductConfigPage, ProductUnavailableError } from '../services/product'
 import { clearPendingProductEntry, isCurrentProductEntry, productEntryFromQuery, rememberProductEntry } from '../services/product-entry'
 import { hasAuthSession } from '../services/session'
 
-export function useProductConfig(): {
+export function useProductConfig(page: ProductConfigPage): {
   config: ProductConfig | null
   loading: boolean
   error: string
@@ -43,7 +43,7 @@ export function useProductConfig(): {
         // scene 可能是短码或 JSON，统一登录后交由服务器解码。
         const decoded = entry.scene ? await decodeProductScene(entry.scene) : { productId: entry.productId!, shareUser: entry.shareUser }
         if (cancelled || !isCurrentProductEntry(pending.key)) return
-        const data = await fetchProductConfig(decoded.productId)
+        const data = await fetchProductConfig(decoded.productId, page)
         if (cancelled || !isCurrentProductEntry(pending.key)) return
         setConfig(data)
         setShareUser(decoded.shareUser || entry.shareUser)
@@ -66,7 +66,7 @@ export function useProductConfig(): {
     }
     void load()
     return () => { cancelled = true }
-  }, [productId, scene, queryShareUser, router.path, attempt])
+  }, [productId, scene, queryShareUser, router.path, attempt, page])
 
   return { config, loading, error, shareUser, reload: () => setAttempt((value) => value + 1) }
 }

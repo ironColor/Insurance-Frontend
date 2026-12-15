@@ -1,7 +1,7 @@
 import { Button, Text, View } from '@tarojs/components'
 import Taro from '@tarojs/taro'
 import { useOrder } from '../../hooks/use-order'
-import { parseOrderDetail } from '../../services/order-detail'
+import { coveragePeriod, DEFAULT_COVERAGE_PERIOD, parseOrderDetail } from '../../services/order-detail'
 import './index.css'
 
 function DetailLine({ label, value }: { label: string; value: string }) {
@@ -9,8 +9,6 @@ function DetailLine({ label, value }: { label: string; value: string }) {
     <Text className='order-detail-label'>{label}</Text><Text className='order-detail-value' selectable>{value}</Text>
   </View>
 }
-const dateText = (value?: string) => value?.match(/^\d{4}-\d{2}-\d{2}/)?.[0].replace(/-/g, '.') || '待确认'
-
 export default function OrderDetailPage() {
   const { order, error, loading, reload, fieldLabels } = useOrder({ includeFieldLabels: true })
   const back = () => { void Taro.navigateBack().catch(() => Taro.redirectTo({ url: '/pages/orders/index' })) }
@@ -20,9 +18,7 @@ export default function OrderDetailPage() {
     {!!error && <><Text className='detail-empty-copy'>{error}</Text><Button className='order-detail-action' hoverClass='detail-button-hover' onClick={reload} disabled={loading}>重新查询</Button></>}
   </View></View>
   const detail = parseOrderDetail(order, fieldLabels)
-  const start = dateText(order.policyEffectiveDate)
-  const end = dateText(order.policyExpiryDate)
-  const period = start === '待确认' && end === '待确认' ? '待确认' : `${start}–${end}`
+  const period = coveragePeriod(order.policyEffectiveDate, order.policyExpiryDate) || DEFAULT_COVERAGE_PERIOD
   return <View className='order-detail-page'>
     <View className='order-detail-content'>
       <View className='order-detail-card'>
@@ -32,8 +28,11 @@ export default function OrderDetailPage() {
         <DetailLine label='承保公司' value={plan.company} />
         <DetailLine label='保障计划' value={plan.plans} />
         <DetailLine label='缴费方式' value='全额缴纳' />
+        <DetailLine label='保障时间范围' value={plan.coverage || period} />
+      </View>) : <>
         <DetailLine label='保障时间范围' value={period} />
-      </View>) : <Text className='order-detail-muted'>暂无保障方案信息</Text>}
+        <Text className='order-detail-muted'>暂无保障方案信息</Text>
+      </>}
       </View>
       {detail.sections.length ? detail.sections.map((section, index) => <View className='order-detail-section order-detail-card' key={index}>
         <Text className='order-detail-section-title'>{section.name}</Text>

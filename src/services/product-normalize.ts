@@ -69,9 +69,7 @@ function readStyles(item: ApiRecord): string[] {
   return stringList(item.readStyle, /[,;；\n]/)
 }
 
-function readRule(item: ApiRecord): ProductReadRule | undefined {
-  if (item.isForceRead === '0' || item.isForceRead === 0 || item.isForceRead === false) return undefined
-  const styles = readStyles(item)
+function readRule(item: ApiRecord, styles: string[]): ProductReadRule | undefined {
   if (styles.some((style) => style !== '1' && style !== '2' && style !== '3')) throw new Error('阅读方式配置异常，请联系管理员')
   const seconds = Number(item.readSeconds ?? 0)
   if (!Number.isFinite(seconds) || seconds < 0) throw new Error('阅读时长配置异常，请联系管理员')
@@ -90,22 +88,40 @@ function hasDocumentContent(document: ProductDocument): boolean {
   return document.content.some(hasRichTextContent)
 }
 
+function productFileLinks(value: unknown, title: string): NonNullable<ProductDocument['links']> {
+  if (!Array.isArray(value)) return []
+  return value.flatMap((item) => {
+    if (!record(item) || typeof item.linkUrl !== 'string' || !item.linkUrl.trim()) return []
+    try {
+      return [{ title: text(item.linkName).trim() || title, url: mediaUrl(item.linkUrl) }]
+    } catch {
+      // 忽略不受支持的地址，继续展示同一文件中的其他链接。
+      return []
+    }
+  })
+}
+
 function documents(value: unknown, label: string): ProductDocument[] {
   const ids = new Set<string>()
   return list(value, label).filter(visible).map((item) => {
     const contentType = item.contentType === '2' || item.contentType === 2 ? 'link' : item.contentType === '3' || item.contentType === 3 ? 'file' : 'text'
     const content = text(item.contentText)
+    const title = text(item.name)
+    const links = contentType === 'link' && String(item.classify) === '3' ? productFileLinks(item.linkList, title) : []
+    const styles = readStyles(item)
+    const important = (styles.length === 1 && styles[0] === '3') || item.isForceRead === '0' || item.isForceRead === 0 || item.isForceRead === false
     return {
       id: identity(item, 'docId', label, ids),
-      title: text(item.name),
+      title,
       agreementType: text(item.agreementType).trim() || undefined,
       content: content ? [content] : [],
       contentType,
       fileName: contentType === 'file' ? text(item.fileName) : undefined,
-      url: contentType === 'link' ? mediaUrl(item.contentUrl) : contentType === 'file' ? mediaUrl(item.filePath) : undefined,
-      readRule: readRule(item),
-      important: item.isForceRead === '0' || item.isForceRead === 0 || item.isForceRead === false,
-      floating: readStyles(item).includes('3')
+      url: contentType === 'link' ? links[0]?.url ?? mediaUrl(item.contentUrl) : contentType === 'file' ? mediaUrl(item.filePath) : undefined,
+      ...(links.length ? { links } : {}),
+      readRule: important ? undefined : readRule(item, styles),
+      important,
+      floating: styles.includes('3')
     }
   })
 }
@@ -260,12 +276,18 @@ function fields(value: unknown, groupName: string, issues: string[], used: Set<s
 // 主险始终选一份；只有附加险的必选性取决于后台开关。
 const requiresPlan = (type: ProductItem['type'], required: boolean) => type === '主险' || required
 
-export function normalizeProductConfig(value: unknown, expectedProductId?: string): ProductConfig {
+export function normalizeProductBase(value: unknown, expectedProductId?: string): ApiRecord & { productId: string } {
   if (value == null) throw new ProductUnavailableError()
   if (!record(value)) throw new Error('产品配置格式异常，请稍后重试')
   if (value.status === '1' || value.status === 1) throw new ProductUnavailableError()
   const id = normalizeProductId(value.productId)
   if (expectedProductId && id !== expectedProductId) throw new Error('产品编号与请求不一致，请重新进入产品页面')
+  return { ...value, productId: id }
+}
+
+export function normalizeProductConfig(data: unknown, expectedProductId?: string): ProductConfig {
+  const value = normalizeProductBase(data, expectedProductId)
+  const id = value.productId
   const groupIds = new Set<string>()
   const planIds = new Set<string>()
   const products = list(value.planGroupList, '产品方案组').filter(visible).map((group): ProductItem => {
@@ -283,6 +305,8 @@ export function normalizeProductConfig(value: unknown, expectedProductId?: strin
     return {
       id: identity(group, 'groupId', '产品方案组', groupIds), name: text(group.groupName),
       classify: text(group.classify), description: text(group.groupDesc), sort: Number(group.sort) || 0,
+      guaranteeTimeBegin: typeof group.guaranteeTimeBegin === 'string' ? group.guaranteeTimeBegin : undefined,
+      guaranteeTimeEnd: typeof group.guaranteeTimeEnd === 'string' ? group.guaranteeTimeEnd : undefined,
       type, company: text(group.insCompanyName ?? value.insCompanyName), required,
       defaultPlanId: selected?.id ?? (required || yes(group.isDefault) ? plans[0].id : null), plans
     }
@@ -369,7 +393,11 @@ function isReadRule(value: unknown): boolean {
 }
 
 function isDocument(value: unknown): boolean {
-  return record(value) && typeof value.id === 'string' && Boolean(value.id) && typeof value.title === 'string' && optionalString(value.agreementType) && strings(value.content) && ['text', 'link', 'file'].includes(text(value.contentType)) && optionalString(value.url) && optionalBoolean(value.important) && (value.readRule === undefined || isReadRule(value.readRule))
+  if (!record(value) || typeof value.id !== 'string' || !value.id || typeof value.title !== 'string') return false
+  return optionalString(value.agreementType) && strings(value.content) && ['text', 'link', 'file'].includes(text(value.contentType))
+    && optionalString(value.url) && optionalBoolean(value.important) && (value.readRule === undefined || isReadRule(value.readRule))
+    && (value.links === undefined || (Array.isArray(value.links)
+      && value.links.every((link) => record(link) && typeof link.title === 'string' && typeof link.url === 'string')))
 }
 
 function isPlan(value: unknown): boolean {
@@ -393,6 +421,8 @@ export function isProductConfigSnapshot(value: unknown): value is ProductConfig 
   const media = intro.media
   if (!record(media) || !['video', 'images'].includes(text(media.mode)) || !optionalString(media.videoUrl) || (media.images !== undefined && !strings(media.images)) || (media.interval !== undefined && (typeof media.interval !== 'number' || !Number.isFinite(media.interval) || media.interval <= 0))) return false
   if (!Array.isArray(intro.agreements) || !intro.agreements.every(isDocument) || (intro.documents !== undefined && (!Array.isArray(intro.documents) || !intro.documents.every(isDocument)))) return false
-  const plansValid = value.products.every((product) => record(product) && typeof product.id === 'string' && Boolean(product.id) && typeof product.name === 'string' && typeof product.company === 'string' && ['主险', '附加险'].includes(text(product.type)) && typeof product.required === 'boolean' && (product.defaultPlanId === null || typeof product.defaultPlanId === 'string') && Array.isArray(product.plans) && product.plans.length > 0 && product.plans.every(isPlan))
+  const plansValid = value.products.every((product) => record(product) && typeof product.id === 'string' && Boolean(product.id) && typeof product.name === 'string' && typeof product.company === 'string' && ['主险', '附加险'].includes(text(product.type)) && typeof product.required === 'boolean' && (product.defaultPlanId === null || typeof product.defaultPlanId === 'string')
+    && optionalString(product.guaranteeTimeBegin) && optionalString(product.guaranteeTimeEnd)
+    && Array.isArray(product.plans) && product.plans.length > 0 && product.plans.every(isPlan))
   return plansValid && value.fieldGroups.every((group) => record(group) && typeof group.id === 'string' && Boolean(group.id) && typeof group.name === 'string' && Array.isArray(group.fields) && group.fields.every(isField))
 }
