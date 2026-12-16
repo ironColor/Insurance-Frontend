@@ -4,6 +4,7 @@ export default defineAppConfig({
     'pages/home/index',
     'pages/mine/index',
     'pages/claim-notice/index',
+    'pages/faq/index',
     'pages/contacts/index',
     'pages/profile/index',
     'pages/avatar/index',
@@ -21,7 +22,8 @@ export default defineAppConfig({
   ],
   subPackages: [
     { root: 'pages/plan', pages: ['index'] },
-    { root: 'pages/agreements', pages: ['index'] }
+    { root: 'pages/agreements', pages: ['index'] },
+    { root: 'pages/about', pages: ['index'] }
   ],
   lazyCodeLoading: 'requiredComponents',
   networkTimeout: {

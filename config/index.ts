@@ -75,7 +75,9 @@ const config: UserConfigExport<'vite'> = {
   },
   plugins: [],
   copy: {
-    patterns: [],
+    patterns: [
+      { from: 'src/pages/about/images', to: 'dist/pages/about/images' }
+    ],
     options: {}
   },
   mini: {

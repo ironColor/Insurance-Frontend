@@ -115,11 +115,11 @@ export default function LoginPage() {
       <View className='login-content'>
         <View className='brand-block'>
           <Image className='brand-logo' src={loginLogo} mode='aspectFill' />
-          <Text className='login-headline'>登录正方形平台</Text>
-          <View className='login-description'>
-            <Text>使用微信账号快捷登录</Text>
-            <Text>无需输入账号密码</Text>
-          </View>
+          <Text className='login-headline'>诚安达保险销售服务股份有限公司</Text>
+          {/*<View className='login-description'>*/}
+          {/*  <Text>使用微信账号快捷登录</Text>*/}
+          {/*  <Text>无需输入账号密码</Text>*/}
+          {/*</View>*/}
         </View>
 
         <Button

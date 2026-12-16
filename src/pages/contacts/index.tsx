@@ -11,10 +11,10 @@ type Contact = {
 }
 
 const contacts: Contact[] = [
-  { city: '北京', region: '华北', name: '王经理', phone: '010-6688-1234' },
-  { city: '上海', region: '华东', name: '李经理', phone: '021-5566-2345' },
-  { city: '广州', region: '华南', name: '陈经理', phone: '020-3344-3456' },
-  { city: '深圳', region: '华南', name: '刘经理', phone: '0755-2233-4567' },
+  // { city: '北京', region: '华北', name: '王经理', phone: '010-6688-1234' },
+  // { city: '上海', region: '华东', name: '李经理', phone: '021-5566-2345' },
+  // { city: '广州', region: '华南', name: '陈经理', phone: '020-3344-3456' },
+  // { city: '深圳', region: '华南', name: '刘经理', phone: '0755-2233-4567' },
   { city: '河北保定', region: '华北', name: '甄经理', phone: '16633300009' },
   { city: '贵州', region: '西南', name: '叶经理', phone: '18798010075' },
   { city: '重庆', region: '西南', name: '马经理', phone: '13778772337' }

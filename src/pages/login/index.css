@@ -25,11 +25,12 @@
   display: flex;
   align-items: center;
   flex-direction: column;
+  transform: translateY(-10vh);
 }
 
 .brand-logo {
   display: block;
-  width: 160px;
+  width: 183px;
   height: 183px;
   border-radius: 50%;
   overflow: hidden;
@@ -124,6 +125,10 @@
 @media screen and (max-height: 600px) {
   .login-content {
     padding-top: max(16vh, env(safe-area-inset-top));
+  }
+
+  .brand-block {
+    transform: translateY(-4vh);
   }
 
   .login-headline {
