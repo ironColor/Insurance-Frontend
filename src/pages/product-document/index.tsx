@@ -33,7 +33,7 @@ export default function ProductDocumentPage() {
 
   if (url && !failed) return <WebView src={url} onLoad={() => notifyResult(true)} onError={() => { setFailed(true); notifyResult(false) }} />
   const failureHint = !isExternalPage || url
-    ? '请稍后重试，或复制链接到浏览器查看。'
+    ? '请稍后重试。'
     : copyUrl ? '可复制链接到浏览器查看。' : '跳转地址无效。'
   return (
     <View className='product-document-state ui-state'>

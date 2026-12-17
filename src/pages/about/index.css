@@ -5,33 +5,6 @@
   background: linear-gradient(180deg, #eef3fb, #f5f8fd 620px);
 }
 
-.about-hero {
-  display: flex;
-  align-items: center;
-  flex-direction: column;
-  padding: 46px 28px 48px;
-  border-radius: 30px;
-  color: #fff;
-  background: linear-gradient(135deg, #286ddd, #4d89d7);
-  text-align: center;
-}
-
-.about-logo {
-  display: block;
-  width: 116px;
-  height: 116px;
-  border: 4px solid rgba(255, 255, 255, 0.75);
-  border-radius: 50%;
-  background: #fff;
-}
-
-.about-company-name {
-  margin-top: 24px;
-  font-size: 36px;
-  font-weight: 700;
-  line-height: 1.4;
-}
-
 .about-section {
   margin-top: 44px;
 }

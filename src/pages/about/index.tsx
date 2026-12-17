@@ -1,8 +1,6 @@
 import { Button, Image, MovableArea, MovableView, Text, View } from '@tarojs/components'
 import { useState } from 'react'
 
-import companyLogo from '../../assets/images/login-logo.jpg'
-
 import './index.css'
 
 const companyName = '诚安达保险销售服务股份有限公司'
@@ -38,11 +36,6 @@ export default function AboutPage() {
 
   return (
     <View className='about-page'>
-      <View className='about-hero'>
-        <Image className='about-logo' src={companyLogo} mode='aspectFill' />
-        <Text className='about-company-name'>{companyName}</Text>
-      </View>
-
       <View className='about-section'>
         <Text className='about-section-title'>公司简介</Text>
         <View className='about-introduction'>

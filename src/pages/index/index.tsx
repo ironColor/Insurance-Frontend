@@ -153,7 +153,7 @@ export default function ProductIntroPage() {
           <View className='agreement-links'>
             {agreements.map((agreement, index) => (
               <Text key={agreement.id} className='agreement-link' onClick={() => showAgreement(agreement)}>
-                《{agreement.title}》{index < agreements.length - 1 ? '、' : ''}
+                《{agreement.title}》{index < agreements.length - 1 ? ',' : ''}
               </Text>
             ))}
           </View>

@@ -12,11 +12,6 @@
 
 .claim-notice-hero {
   margin-bottom: 28px;
-  padding: 40px 36px;
-  border-radius: 32px;
-  color: #fff;
-  background: linear-gradient(135deg, #1e4a73, #163656);
-  box-shadow: 0 12px 26px rgba(22, 54, 86, .15);
 }
 
 .claim-notice-hero-title {
@@ -27,7 +22,7 @@
 
 .claim-notice-hero-copy {
   margin-top: 10px;
-  color: #c9d9e7;
+  color: #60758c;
   font-size: 25px;
   line-height: 1.5;
 }
