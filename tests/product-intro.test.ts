@@ -2,9 +2,10 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { readFileSync } from 'node:fs'
 import { loadSourceModule } from './source-module'
+import { hasRichTextContent } from '../src/services/product-normalize'
 import type { ProductDocument } from '../src/services/product-types'
 
-function introPage(agreements: ProductDocument[], documents: ProductDocument[] = []) {
+function introPage(agreements: ProductDocument[], documents: ProductDocument[] = [], letterContent = '') {
   const defaults = loadSourceModule<typeof import('../src/services/default-product-agreements')>('src/services/default-product-agreements.ts', {
     '../assets/agreements/user-service.html?raw': readFileSync('src/assets/agreements/user-service.html', 'utf8'),
     '../assets/agreements/privacy-policy.html?raw': readFileSync('src/assets/agreements/privacy-policy.html', 'utf8')
@@ -12,7 +13,7 @@ function introPage(agreements: ProductDocument[], documents: ProductDocument[] =
   const slots: unknown[] = []; let cursor = 0; let mounted = false; let onShow = () => {}; const effects: (() => void)[] = []
   const calls: string[] = []
   const jsx = (type: unknown, props: Record<string, unknown>) => ({ type, props })
-  const config = { id: 'P', title: '测试产品', intro: { location: '部门不作为定位', media: { mode: 'images' }, agreements, documents } }
+  const config = { id: 'P', title: '测试产品', intro: { location: '部门不作为定位', letterTitle: '测试产品', letterContent, media: { mode: 'images' }, agreements, documents } }
   const { default: Page } = loadSourceModule<{ default(): any }>('src/pages/index/index.tsx', {
     react: {
       useState(value: unknown) { const idx = cursor++; if (!(idx in slots)) slots[idx] = typeof value === 'function' ? value() : value; return [slots[idx], (next: any) => { slots[idx] = typeof next === 'function' ? next(slots[idx]) : next }] },
@@ -25,7 +26,7 @@ function introPage(agreements: ProductDocument[], documents: ProductDocument[] =
     '../../components/current-region': 'CurrentRegion',
     '../../assets/images/navigation-home.svg': 'navigation-home.svg',
     '../../components/location-header': { getHeaderLayout: () => ({ statusBarHeight: 24, navigationHeight: 44, rightPadding: 105 }) },
-    '../../services/default-product-agreements': defaults, '../../services/product-document': {}, '../../services/product-entry': { buildProductUrl: () => '/plan' }, './index.css': {}
+    '../../services/default-product-agreements': defaults, '../../services/product': { hasRichTextContent }, '../../services/product-document': {}, '../../services/product-entry': { buildProductUrl: () => '/plan' }, './index.css': {}
   })
   const find = (name: string): any[] => {
     cursor = 0; const tree = Page(); mounted = true; effects.splice(0).forEach(effect => effect())
@@ -39,9 +40,18 @@ function introPage(agreements: ProductDocument[], documents: ProductDocument[] =
   return { find, calls, onShow: () => onShow(), defaults: defaults.defaultProductAgreements }
 }
 
+test('产品首页顶部仅呈现已配置的介绍，空白富文本不占用卡片位置', () => {
+  const withIntro = introPage([], [], '<p>产品介绍正文</p>')
+  assert.doesNotMatch(JSON.stringify(withIntro.find('page-content')), /测试产品/)
+  assert.equal(withIntro.find('letter-content')[0].nodes, '<p>产品介绍正文</p>')
+  const withoutIntro = introPage([], [], '<p><br></p>')
+  assert.equal(withoutIntro.find('letter-card').length, 0)
+  assert.equal(withoutIntro.find('media-card').length, 1)
+})
+
 test('无后台协议：展示两份附件，可独立读全文，只有手动勾选可投保，返回后重置', () => {
   const page = introPage([])
-  assert.deepEqual(page.find('agreement-link').map(p => p.children[1]), ['用户服务协议', '隐私政策'])
+  assert.deepEqual(page.find('agreement-link').map(p => p.children[1]), ['用户服务协议', '隐私协议'])
   for (const [i, agreement] of page.defaults.entries()) {
     page.find('agreement-link')[i].onClick()
     assert.equal(page.find('agreement-modal-title')[0].children, agreement.title)

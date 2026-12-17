@@ -214,26 +214,37 @@
 
 .premium-area {
   display: flex;
-  min-width: 260px;
+  align-items: center;
+  min-width: 0;
+  gap: 18px;
   flex: 1;
-  flex-direction: column;
+}
+
+.premium-amount {
+  min-width: 0;
+  white-space: nowrap;
 }
 
 .currency {
-  color: #35a3e9;
-  font-size: 27px;
+  color: #ed3b35;
+  font-size: 40px;
 }
 
 .premium-value {
-  color: red;
-  font-size: 50px;
+  color: #ed3b35;
+  font-size: 70px;
   font-weight: 700;
 }
 
+.premium-value-long {
+  font-size: 50px;
+}
+
 .premium-detail {
-  margin-top: 2px;
+  flex: 0 0 auto;
   color: #318fd3;
-  font-size: 27px;
+  font-size: 26px;
+  white-space: nowrap;
 }
 
 .fee-sheet { max-height: 65vh; }
@@ -243,15 +254,15 @@
 
 .insure-now-button {
   width: 260px;
-  height: 88px;
+  height: 96px;
   margin: 0;
   border: 0;
-  border-radius: 44px;
+  border-radius: 48px;
   color: #fff;
   background: linear-gradient(90deg,#53b8ef,#2b91e4);
   box-shadow: 0 10px 22px rgba(43,145,228,.24);
-  font-size: 32px;
-  line-height: 88px;
+  font-size: 34px;
+  line-height: 96px;
 }
 
 .insure-now-button::after,

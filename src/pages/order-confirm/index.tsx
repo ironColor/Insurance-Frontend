@@ -97,7 +97,7 @@ function ExistingOrderConfirmation() {
 }
 
 function DraftOrderConfirmation({ productId }: { productId?: string }) {
-  const [detail, setDetail] = useState<'fees' | 'protections' | null>(null)
+  const [feeVisible, setFeeVisible] = useState(false)
   const [draft, setDraft] = useState<InsuranceDraft | null>(null)
   const [loaded, setLoaded] = useState(false)
 
@@ -169,30 +169,27 @@ function DraftOrderConfirmation({ productId }: { productId?: string }) {
       <View className='confirm-tip'>请确认投保人、被保险人与方案信息无误。</View>
 
       <View className='confirm-action-bar'>
-        <View className='confirm-total'>
+        <View className='confirm-total confirm-total-draft'>
           <View className='confirm-total-amount'>
             <Text className='confirm-currency'>¥</Text>
-            <Text>{draft.totalPremium.toFixed(2)}</Text>
+            <Text className={draft.totalPremium.toFixed(2).length > 6 ? 'confirm-amount-long' : ''}>{draft.totalPremium.toFixed(2)}</Text>
           </View>
-          <Button className='confirm-detail-link' hoverClass='ui-button-hover' onClick={() => setDetail('fees')}>查看明细 ›</Button>
+          <Button className='confirm-detail-link' hoverClass='ui-button-hover' onClick={() => setFeeVisible(true)}>查看明细 ›</Button>
         </View>
-        <View className='confirm-bar-actions'>
-          <Button className='confirm-protection-button' hoverClass='ui-button-hover' onClick={() => setDetail('protections')}>查看保障</Button>
-          <Button className='pay-button' onClick={pay}>立即支付</Button>
-        </View>
+        <Button className='pay-button pay-button-draft' onClick={pay}>立即支付</Button>
       </View>
 
-      {detail && (
-        <View className='confirm-overlay' onClick={() => setDetail(null)}>
+      {feeVisible && (
+        <View className='confirm-overlay' onClick={() => setFeeVisible(false)}>
           <View className='confirm-detail-sheet' onClick={(event) => event.stopPropagation()}>
-            <View className='confirm-sheet-header'><Text>{detail === 'fees' ? '缴费明细' : '保障责任'}</Text><Text onClick={() => setDetail(null)}>×</Text></View>
+            <View className='confirm-sheet-header'><Text>缴费明细</Text><Text onClick={() => setFeeVisible(false)}>×</Text></View>
             {selectedProducts.map(({ product, plan }) => (
               <View className='confirm-sheet-group' key={product.id}>
                 <Text className='confirm-sheet-product'>{product.name} · {plan.name}</Text>
-                {detail === 'fees' ? <View className='confirm-sheet-line'><Text>全额缴纳</Text><Text>¥{plan.premium.toFixed(2)}</Text></View> : plan.protections.map((item) => <View className='confirm-sheet-line' key={item.name}><Text>{item.name}</Text><Text>{item.amount}</Text></View>)}
+                <View className='confirm-sheet-line'><Text>全额缴纳</Text><Text>¥{plan.premium.toFixed(2)}</Text></View>
               </View>
             ))}
-            {detail === 'fees' && <View className='confirm-sheet-total'><Text>总计</Text><Text>¥{draft.totalPremium.toFixed(2)}</Text></View>}
+            <View className='confirm-sheet-total'><Text>总计</Text><Text>¥{draft.totalPremium.toFixed(2)}</Text></View>
           </View>
         </View>
       )}

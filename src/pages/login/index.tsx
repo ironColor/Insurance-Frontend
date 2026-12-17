@@ -2,7 +2,7 @@ import { Button, Checkbox, CheckboxGroup, Image, Label, Text, View } from '@taro
 import Taro, { useRouter } from '@tarojs/taro'
 import { useEffect, useRef, useState } from 'react'
 
-import loginLogo from '../../assets/images/login-logo.jpg'
+import loginLogo from '../../assets/images/square-insurance-logo.jpg'
 import { loginWithWechat } from '../../services/auth'
 import { openAgreementPdf } from '../../services/agreement-pdf'
 import { cachePhone, clearUserProfile, fetchUserProfile } from '../../services/profile'
@@ -14,6 +14,7 @@ import './index.css'
 export default function LoginPage() {
   const [agreementAccepted, setAgreementAccepted] = useState(false)
   const [loggingIn, setLoggingIn] = useState(false)
+  const [statusBarHeight] = useState(() => Taro.getWindowInfo().statusBarHeight ?? 0)
   const loginPending = useRef(false)
   const pageActive = useRef(true)
   const loginSequence = useRef(0)
@@ -41,7 +42,15 @@ export default function LoginPage() {
   }, [])
 
   const remindAgreement = () => {
-    Taro.showToast({ title: '请先阅读并同意用户协议和隐私政策', icon: 'none' })
+    Taro.showToast({ title: '请先阅读并同意用户服务协议和隐私协议', icon: 'none' })
+  }
+
+  const goBack = () => {
+    if (Taro.getCurrentPages().length > 1) {
+      void Taro.navigateBack()
+    } else {
+      void Taro.exitMiniProgram()
+    }
   }
 
   const handleAuthorization = async (event: {
@@ -112,18 +121,31 @@ export default function LoginPage() {
 
   return (
     <View className='login-page'>
-      <View className='login-content'>
+      <View className='login-header' style={{ paddingTop: `${statusBarHeight}px` }}>
+        <Button className='login-back' ariaLabel='返回' hoverClass='none' onClick={goBack}>
+          <View className='login-back-arrow' />
+        </Button>
+      </View>
+
+      <View className='login-visual'>
         <View className='brand-block'>
-          <Image className='brand-logo' src={loginLogo} mode='aspectFill' />
-          <Text className='login-headline'>诚安达保险销售服务股份有限公司</Text>
-          {/*<View className='login-description'>*/}
-          {/*  <Text>使用微信账号快捷登录</Text>*/}
-          {/*  <Text>无需输入账号密码</Text>*/}
-          {/*</View>*/}
+          <Image className='brand-logo' src={loginLogo} mode='aspectFit' />
+          <Text className='login-headline'>正方体保险</Text>
+          <Text className='login-description'>专业 · 稳健 · 安心保障</Text>
         </View>
 
+        <View className='login-skyline'>
+          <View className='login-building' />
+          <View className='login-building' />
+          <View className='login-building' />
+          <View className='login-building' />
+          <View className='login-building' />
+        </View>
+      </View>
+
+      <View className='login-actions'>
         <Button
-          className='wechat-login-button'
+          className='login-action wechat-login-button'
           disabled={loggingIn}
           loading={loggingIn}
           openType={agreementAccepted && !loggingIn ? 'getPhoneNumber' : undefined}
@@ -133,7 +155,10 @@ export default function LoginPage() {
           }}
           onGetPhoneNumber={handleAuthorization}
         >
-          {loggingIn ? '登录中…' : '手机号一键登录'}
+          {loggingIn ? '登录中…' : '一键登录'}
+        </Button>
+        <Button className='login-action account-login-button' disabled hoverClass='none'>
+          账号登录
         </Button>
       </View>
 
@@ -149,18 +174,17 @@ export default function LoginPage() {
             value='agreement'
             checked={agreementAccepted}
             disabled={loggingIn}
-            color='#3b7bf5'
-            ariaLabel='已阅读并同意用户协议和隐私政策'
+            color='#2264d5'
+            ariaLabel='已阅读并同意用户服务协议和隐私协议'
           />
         </Label>
         <View className='login-agreement-copy'>
-          <Text>已阅读并同意</Text>
-          <Text className='agreement-link' onClick={() => openAgreementPdf('user-service')}>《用户协议》</Text>
+          <Text>我已阅读并同意</Text>
+          <Text className='agreement-link' onClick={() => openAgreementPdf('privacy')}>《隐私协议》</Text>
           <Text>和</Text>
-          <Text className='agreement-link' onClick={() => openAgreementPdf('privacy')}>《隐私政策》</Text>
+          <Text className='agreement-link' onClick={() => openAgreementPdf('user-service')}>《用户服务协议》</Text>
         </View>
       </CheckboxGroup>
-
     </View>
   )
 }

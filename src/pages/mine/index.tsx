@@ -14,8 +14,8 @@ import { INSURANCE_DRAFT_KEY, INSURANCE_ORDERS_KEY } from '../../services/produc
 import './index.css'
 
 const mineAgreements: { key: AgreementPdfType; title: string }[] = [
-  { key: 'user-service', title: '用户协议' },
-  { key: 'privacy', title: '隐私政策' }
+  { key: 'user-service', title: '用户服务协议' },
+  { key: 'privacy', title: '隐私协议' }
 ]
 
 export default function MinePage() {

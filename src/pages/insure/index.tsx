@@ -35,6 +35,7 @@ function InsureContent({ productConfig, initialDraft }: { productConfig: Product
   const readItems = productConfig.forceRead.filter((item) => !item.important)
   const importantNotices = productConfig.forceRead.filter((item) => item.important)
   const [draft, setDraft] = useState<InsuranceDraft>(initialDraft)
+  const premiumText = draft.totalPremium.toFixed(2)
   const [values, setValues] = useState<Record<string, string>>(() => Object.fromEntries(productConfig.fieldGroups.flatMap((group) => group.fields.map((field) => [field.id, field.editable === false ? field.defaultValue || '' : draft.formValues[field.id] ?? field.defaultValue ?? '']))))
   const [errors, setErrors] = useState<ErrorMap>({})
   const [detailVisible, setDetailVisible] = useState(false)
@@ -222,8 +223,11 @@ function InsureContent({ productConfig, initialDraft }: { productConfig: Product
 
       <View className='insure-action-bar'>
         <View className='insure-premium'>
-          <View><Text className='premium-symbol'>¥</Text><Text className='premium-number'>{draft.totalPremium.toFixed(2)}</Text></View>
-          <Text className='detail-trigger' onClick={() => setDetailVisible(true)}>查看明细</Text>
+          <View className='insure-premium-amount'>
+            <Text className='premium-symbol'>¥</Text>
+            <Text className={`premium-number${premiumText.length > 6 ? ' premium-number-long' : ''}`}>{premiumText}</Text>
+          </View>
+          <Text className='detail-trigger' onClick={() => setDetailVisible(true)}>查看明细 ›</Text>
         </View>
         <Button className='submit-insure-button' disabled={productConfig.formIssues.length > 0} onClick={submit}>立即投保</Button>
       </View>

@@ -13,8 +13,8 @@ type AgreementPdf = {
 }
 
 const agreementPdfs: Record<'user-service' | 'privacy', AgreementPdf> = {
-  'user-service': { fileName: '用户协议.pdf', base64: userServicePdf },
-  privacy: { fileName: '隐私政策.pdf', base64: privacyPdf }
+  'user-service': { fileName: '用户服务协议.pdf', base64: userServicePdf },
+  privacy: { fileName: '隐私协议.pdf', base64: privacyPdf }
 }
 
 export default function AgreementPdfPage() {

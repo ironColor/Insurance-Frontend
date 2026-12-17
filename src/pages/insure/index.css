@@ -164,26 +164,37 @@
 
 .insure-premium {
   display: flex;
+  align-items: center;
+  min-width: 0;
+  gap: 16px;
   flex: 1;
-  flex-direction: column;
+}
+
+.insure-premium-amount {
+  min-width: 0;
+  white-space: nowrap;
 }
 
 .premium-symbol {
-  color: #3da7e9;
-  font-size: 26px;
+  color: #ed3b35;
+  font-size: 40px;
 }
 
 .premium-number {
-  color: #3da7e9;
-  font-size: 44px;
+  color: #ed3b35;
+  font-size: 70px;
   font-weight: 700;
 }
 
+.premium-number-long {
+  font-size: 50px;
+}
+
 .detail-trigger {
-  margin-top: 2px;
+  flex: 0 0 auto;
   color: #489bd7;
   font-size: 23px;
-  text-decoration: underline;
+  white-space: nowrap;
 }
 
 .submit-insure-button {

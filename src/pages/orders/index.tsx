@@ -155,7 +155,7 @@ export default function OrdersPage() {
           <View className='order-card-foot'>
             <View className='order-amount'><Text className='order-amount-label'>订单金额</Text><Text className='order-price'>{money(order.totalAmount)}</Text></View>
             <View className='order-card-actions'>
-              {!hasRefundDetails && order.orderStatus === 'NOTPAY' && <Button className='order-action' hoverClass='orders-button-hover' onClick={() => Taro.navigateTo({ url: `/pages/order-confirm/index?orderNo=${encodeURIComponent(order.orderNo)}` })}>{failedPayment ? '重新支付' : '继续支付'}</Button>}
+              {!hasRefundDetails && order.orderStatus === 'NOTPAY' && <Button className='order-action' hoverClass='orders-button-hover' onClick={() => Taro.navigateTo({ url: `/pages/order-confirm/index?orderNo=${encodeURIComponent(order.orderNo)}` })}>{failedPayment ? '重新支付' : '立即支付'}</Button>}
               {showRefund && <Button className='order-action' hoverClass='orders-button-hover' disabled={refundDisabled} onClick={() => {
                 if (!refundDisabled) void Taro.navigateTo({ url: `/pages/refund-apply/index?orderNo=${encodeURIComponent(order.orderNo)}` })
               }}>申请退款</Button>}
