@@ -1,6 +1,7 @@
-import { Button, RichText, ScrollView, Text, View } from '@tarojs/components'
+import { Button, ScrollView, Text, View } from '@tarojs/components'
 import Taro from '@tarojs/taro'
 import { useEffect, useMemo, useState } from 'react'
+import RichText from '../../components/rich-text'
 
 import {
   calculatePremium,

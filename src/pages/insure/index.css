@@ -11,7 +11,7 @@
   border-radius: 14px;
   color: #6d8095;
   background: #e9f6ff;
-  font-size: 24px;
+  font-size: 28px;
   line-height: 1.6;
 }
 
@@ -23,7 +23,7 @@
   border-radius: 16px;
   color: #9c6221;
   background: #fff4df;
-  font-size: 24px;
+  font-size: 28px;
   line-height: 1.7;
   flex-direction: column;
 }
@@ -45,7 +45,7 @@
   display: block;
   padding: 24px 0 16px;
   color: #253951;
-  font-size: 34px;
+  font-size: 40px;
   font-weight: 700;
   letter-spacing: 3px;
 }
@@ -57,14 +57,14 @@
 .form-row {
   display: flex;
   align-items: center;
-  min-height: 104px;
+  min-height: 120px;
 }
 
 .form-label {
-  width: 200px;
+  width: 240px;
   flex: 0 0 auto;
   color: #4f6074;
-  font-size: 26px;
+  font-size: 31px;
 }
 
 .required-mark {
@@ -74,9 +74,9 @@
 
 .form-input {
   min-width: 0;
-  height: 82px;
+  height: 92px;
   color: #293b50;
-  font-size: 26px;
+  font-size: 31px;
   text-align: right;
   flex: 1;
 }
@@ -84,7 +84,7 @@
 .form-placeholder {
   overflow: hidden;
   color: #b0bac5;
-  font-size: 25px;
+  font-size: 30px;
   text-align: right;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -94,7 +94,7 @@
 .form-value {
   overflow: hidden;
   color: #293b50;
-  font-size: 25px;
+  font-size: 30px;
   text-align: right;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -104,7 +104,7 @@
 .form-arrow {
   margin-left: 14px;
   color: #b5bec8;
-  font-size: 32px;
+  font-size: 36px;
 }
 
 .form-row-error .form-input {
@@ -118,7 +118,7 @@
   gap: 8px;
   padding: 0 0 18px;
   color: #d95752;
-  font-size: 23px;
+  font-size: 27px;
   line-height: 1.5;
 }
 
@@ -145,7 +145,7 @@
 .privacy-tip {
   padding: 4px 20px 20px;
   color: #95a2b0;
-  font-size: 23px;
+  font-size: 27px;
   line-height: 1.6;
 }
 
@@ -193,20 +193,20 @@
 .detail-trigger {
   flex: 0 0 auto;
   color: #489bd7;
-  font-size: 23px;
+  font-size: 27px;
   white-space: nowrap;
 }
 
 .submit-insure-button {
-  width: 278px;
-  height: 86px;
+  width: 292px;
+  height: 92px;
   margin: 0;
   border: 0;
-  border-radius: 43px;
+  border-radius: 46px;
   color: #fff;
   background: linear-gradient(90deg,#55b8ef,#2e91e5);
-  font-size: 31px;
-  line-height: 86px;
+  font-size: 34px;
+  line-height: 92px;
 }
 
 .submit-insure-button::after,
@@ -260,7 +260,7 @@
   to { transform: translateY(0); }
 }
 
-.multi-option { display: flex; align-items: center; justify-content: space-between; min-height: 88px; border-bottom: 1px solid #edf1f5; color: #34475c; font-size: 25px; }
+.multi-option { display: flex; align-items: center; justify-content: space-between; min-height: 96px; border-bottom: 1px solid #edf1f5; color: #34475c; font-size: 29px; }
 .multi-check { display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; border: 2px solid #a8b8c7; border-radius: 8px; }
 .multi-check.selected { border-color: #3c98e3; color: #fff; background: #3c98e3; }
 .multi-done { margin-top: 26px; }
@@ -272,7 +272,7 @@
   padding-bottom: 24px;
   border-bottom: 1px solid #edf0f3;
   color: #26384e;
-  font-size: 30px;
+  font-size: 34px;
   font-weight: 700;
 }
 
@@ -292,7 +292,7 @@
 .fee-name {
   display: block;
   color: #334559;
-  font-size: 25px;
+  font-size: 29px;
   font-weight: 600;
 }
 
@@ -300,12 +300,12 @@
   display: block;
   margin-top: 7px;
   color: #96a2af;
-  font-size: 19px;
+  font-size: 23px;
 }
 
 .fee-value {
   color: #293a4f;
-  font-size: 25px;
+  font-size: 29px;
   font-weight: 700;
 }
 
@@ -314,7 +314,7 @@
   justify-content: space-between;
   padding: 28px 4px 8px;
   color: #3a9fdf;
-  font-size: 29px;
+  font-size: 33px;
   font-weight: 700;
 }
 

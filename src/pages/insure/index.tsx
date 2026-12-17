@@ -1,6 +1,7 @@
-import { Button, Input, Picker, RichText, ScrollView, Text, View } from '@tarojs/components'
+import { Button, Input, Picker, ScrollView, Text, View } from '@tarojs/components'
 import Taro, { useDidHide, useDidShow } from '@tarojs/taro'
 import { useEffect, useMemo, useState } from 'react'
+import RichText from '../../components/rich-text'
 
 import { INSURANCE_DRAFT_KEY, InsuranceDraft, ProductConfig, insuredFieldType, insuredFieldValue, insuredFieldError, calculatePremium, getSelectedPlan } from '../../services/product'
 

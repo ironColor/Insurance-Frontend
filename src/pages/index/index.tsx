@@ -1,6 +1,7 @@
-import { Button, Image, RichText, ScrollView, Swiper, SwiperItem, Text, Video, View } from '@tarojs/components'
+import { Button, Image, ScrollView, Swiper, SwiperItem, Text, Video, View } from '@tarojs/components'
 import Taro, { useDidShow } from '@tarojs/taro'
 import { useEffect, useState } from 'react'
+import RichText from '../../components/rich-text'
 
 import { getHeaderLayout } from '../../components/location-header'
 import navigationHome from '../../assets/images/navigation-home.svg'
@@ -145,14 +146,17 @@ export default function ProductIntroPage() {
       </View>
 
       <View className='fixed-action-bar'>
-        <View className='agreement-area'>
-          <View className={`agreement-checkbox ${agreementAccepted ? 'agreement-checkbox-checked' : ''}`} onClick={() => setAgreementAccepted((value) => !value)}>
+        <View className='agreement-area' onClick={() => setAgreementAccepted((value) => !value)}>
+          <View className={`agreement-checkbox ${agreementAccepted ? 'agreement-checkbox-checked' : ''}`}>
             {agreementAccepted && <Text className='agreement-checkmark'>✓</Text>}
           </View>
           <Text className='agreement-prefix'>我已阅读并同意</Text>
           <View className='agreement-links'>
             {agreements.map((agreement, index) => (
-              <Text key={agreement.id} className='agreement-link' onClick={() => showAgreement(agreement)}>
+              <Text key={agreement.id} className='agreement-link' onClick={(event) => {
+                event.stopPropagation()
+                showAgreement(agreement)
+              }}>
                 《{agreement.title}》{index < agreements.length - 1 ? ',' : ''}
               </Text>
             ))}

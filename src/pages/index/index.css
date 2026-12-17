@@ -51,7 +51,7 @@
 .intro-navigation-row .location-name {
   min-width: 0;
   color: #667b8f;
-  font-size: 26px;
+  font-size: 30px;
   font-weight: 400;
 }
 
@@ -82,7 +82,7 @@
 }
 
 .intro-home-label {
-  font-size: 25px;
+  font-size: 30px;
   font-weight: 500;
   line-height: 1.2;
 }
@@ -152,7 +152,7 @@
   max-width: 100%;
   overflow-wrap: anywhere;
   color: #506176;
-  font-size: 24px;
+  font-size: 34px;
   line-height: 1.6;
 }
 
@@ -185,7 +185,7 @@
 .media-placeholder-text {
   margin-top: -12px;
   color: rgba(255, 255, 255, 0.82);
-  font-size: 22px;
+  font-size: 30px;
 }
 
 .service-card {
@@ -199,7 +199,7 @@
 .service-row {
   display: flex;
   align-items: center;
-  min-height: 108px;
+  min-height: 140px;
 }
 
 .service-row-phone {
@@ -210,21 +210,21 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 48px;
-  height: 48px;
-  margin-right: 22px;
-  border-radius: 14px;
+  width: 62px;
+  height: 62px;
+  margin-right: 24px;
+  border-radius: 18px;
   background: #edf8ff;
 }
 
 .service-icon {
   color: #559cd6;
-  font-size: 28px;
+  font-size: 36px;
   font-weight: 700;
 }
 
 .service-icon-phone {
-  font-size: 25px;
+  font-size: 33px;
 }
 
 .service-info {
@@ -236,7 +236,7 @@
 
 .service-label {
   color: #758294;
-  font-size: 22px;
+  font-size: 30px;
   line-height: 1.4;
 }
 
@@ -251,7 +251,7 @@
 .service-value {
   margin-top: 4px;
   color: #26364d;
-  font-size: 27px;
+  font-size: 36px;
   font-weight: 600;
   line-height: 1.4;
   overflow-wrap: anywhere;
@@ -265,23 +265,24 @@
 .service-action {
   margin-left: 18px;
   color: #728094;
-  font-size: 20px;
+  font-size: 28px;
 }
 
 .service-divider {
   height: 1px;
-  margin-left: 70px;
+  margin-left: 88px;
   background: #edf1f5;
 }
 
 .agreement-area {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: center;
-  margin-bottom: 16px;
+  margin-bottom: 8px;
+  padding: 14px 0;
   color: #7f8e9d;
-  font-size: 21px;
-  line-height: 34px;
+  font-size: 29px;
+  line-height: 44px;
 }
 
 .agreement-checkbox {
@@ -289,10 +290,9 @@
   flex: 0 0 auto;
   align-items: center;
   justify-content: center;
-  width: 28px;
-  height: 28px;
-  margin-top: 2px;
-  margin-right: 10px;
+  width: 46px;
+  height: 46px;
+  margin-right: 12px;
   border: 2px solid #aebdca;
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.9);
@@ -305,7 +305,7 @@
 
 .agreement-checkmark {
   color: #ffffff;
-  font-size: 19px;
+  font-size: 30px;
   font-weight: 700;
   line-height: 1;
 }
@@ -341,17 +341,17 @@
   align-items: center;
   justify-content: center;
   width: 100%;
-  height: 92px;
+  height: 108px;
   margin: 0;
   padding: 0;
   border: 0;
-  border-radius: 46px;
+  border-radius: 54px;
   color: rgba(255, 255, 255, 0.82);
   background: linear-gradient(90deg, #b7deec 0%, #a7d7ea 100%);
   box-shadow: none;
-  font-size: 32px;
+  font-size: 40px;
   font-weight: 500;
-  line-height: 92px;
+  line-height: 108px;
 }
 
 .start-button::after {
@@ -371,9 +371,9 @@
 
 .company-slogan {
   display: block;
-  margin-top: 15px;
+  margin-top: 18px;
   color: #7d8998;
-  font-size: 22px;
+  font-size: 30px;
   font-weight: 500;
   line-height: 1.4;
   text-align: center;
@@ -466,6 +466,6 @@
 
 .media-retry {
   margin-top: 24px;
-  font-size: 24px;
+  font-size: 32px;
   text-decoration: underline;
 }

@@ -1,5 +1,6 @@
-import { Button, RichText, ScrollView, Text, View } from '@tarojs/components'
+import { Button, ScrollView, Text, View } from '@tarojs/components'
 import { useEffect, useRef, useState } from 'react'
+import RichText from '../rich-text'
 
 import { fetchDictionary } from '../../services/api'
 import { getDocumentImageUrl, getDocumentPdfUrl, openProductDocument } from '../../services/product-document'

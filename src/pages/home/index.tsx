@@ -1,6 +1,7 @@
-import { Button, Image, RichText, Swiper, SwiperItem, Text, View } from '@tarojs/components'
+import { Button, Image, Swiper, SwiperItem, Text, View } from '@tarojs/components'
 import Taro from '@tarojs/taro'
 import { useEffect, useRef, useState } from 'react'
+import RichText from '../../components/rich-text'
 
 import BottomNavigation from '../../components/bottom-navigation'
 import LocationHeader from '../../components/location-header'
@@ -121,7 +122,7 @@ export default function HomePage() {
 
       <View className='home-content'>
         <View className='home-intro'>
-          <Text className='home-intro-kicker'>正方形保险 · 安心服务</Text>
+          <Text className='home-intro-kicker'>正方体保险 · 安心服务</Text>
           <Text className='home-intro-title'>为每一份成长，添一份保障</Text>
         </View>
         {banners.length > 0 ? (
@@ -197,7 +198,7 @@ export default function HomePage() {
 
         <View className='home-slogan'>
           <View className='slogan-shield'>✓</View>
-          <Text>正方形保险 · 用心守护每一家</Text>
+          <Text>正方体保险 · 用心守护每一家</Text>
         </View>
       </View>
 

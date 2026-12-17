@@ -32,6 +32,7 @@ export default function OrderConfirmPage() {
 
 function ExistingOrderConfirmation() {
   const { order, loading, error, loginRequired, reload, fieldLabels, isCurrent } = useOrder({ includeFieldLabels: true })
+  const [feeVisible, setFeeVisible] = useState(false)
   if (!order) return (
     <View className='confirm-empty ui-state'>
       <View className={error && !loading ? 'ui-state-mark' : 'ui-state-spinner'}>{error && !loading ? '!' : ''}</View>
@@ -45,7 +46,7 @@ function ExistingOrderConfirmation() {
     </View>
   )
 
-  const { productName, plans, sections } = parseOrderDetail(order, fieldLabels)
+  const { productName, plans, sections, fees } = parseOrderDetail(order, fieldLabels)
   let amount: number | undefined
   try { amount = amountYuan(order.payAmount) } catch { /* 金额缺失时允许刷新订单。 */ }
   const blockReason = orderActionBlockReason(order, 'pay') || (amount === undefined ? '应付金额暂时无法确认，请重新查询订单。' : '')
@@ -84,14 +85,37 @@ function ExistingOrderConfirmation() {
       ))}
 
       <View className='confirm-action-bar'>
-        <View className='confirm-total'>
-          <Text className='confirm-currency'>{amount === undefined ? '' : '¥'}</Text><Text>{amount?.toFixed(2) ?? '待确认'}</Text>
-          <Text className='confirm-detail'>应付金额</Text>
+        <View className='confirm-total confirm-total-draft'>
+          <View className='confirm-total-amount'>
+            <Text className='confirm-currency'>{amount === undefined ? '' : '¥'}</Text>
+            <Text className={amount !== undefined && amount.toFixed(2).length > 6 ? 'confirm-amount-long' : ''}>{amount?.toFixed(2) ?? '待确认'}</Text>
+          </View>
+          <Button className='confirm-detail-link' hoverClass='ui-button-hover' onClick={() => setFeeVisible(true)}>查看明细 ›</Button>
         </View>
         {blockReason
           ? <Button className='ui-secondary-button' hoverClass='ui-button-hover' onClick={reload}>重新查询</Button>
-          : <Button className='pay-button' onClick={pay}>立即支付</Button>}
+          : <Button className='pay-button pay-button-draft' onClick={pay}>立即支付</Button>}
       </View>
+
+      {feeVisible && (
+        <View className='confirm-overlay' onClick={() => setFeeVisible(false)}>
+          <View className='confirm-detail-sheet' onClick={(event) => event.stopPropagation()}>
+            <View className='confirm-sheet-header'><Text>缴费明细</Text><Text onClick={() => setFeeVisible(false)}>×</Text></View>
+            {fees.length > 0 ? fees.map((fee, index) => (
+              <View className='confirm-sheet-group' key={`${fee.groupName}-${fee.planName}-${index}`}>
+                <Text className='confirm-sheet-product'>{fee.groupName} · {fee.planName}</Text>
+                <View className='confirm-sheet-line'><Text>全额缴纳</Text><Text>{fee.premium === undefined ? '待确认' : `¥${fee.premium.toFixed(2)}`}</Text></View>
+              </View>
+            )) : (
+              <View className='confirm-sheet-group'>
+                <Text className='confirm-sheet-product'>订单金额</Text>
+                <View className='confirm-sheet-line'><Text>全额缴纳</Text><Text>{amount === undefined ? '待确认' : `¥${amount.toFixed(2)}`}</Text></View>
+              </View>
+            )}
+            <View className='confirm-sheet-total'><Text>总计</Text><Text>{amount === undefined ? '待确认' : `¥${amount.toFixed(2)}`}</Text></View>
+          </View>
+        </View>
+      )}
     </View>
   )
 }

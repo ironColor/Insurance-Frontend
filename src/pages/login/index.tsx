@@ -1,19 +1,22 @@
-import { Button, Checkbox, CheckboxGroup, Image, Label, Text, View } from '@tarojs/components'
+import { Button, Checkbox, CheckboxGroup, Image, Label, ScrollView, Text, View } from '@tarojs/components'
 import Taro, { useRouter } from '@tarojs/taro'
 import { useEffect, useRef, useState } from 'react'
+import RichText from '../../components/rich-text'
 
 import loginLogo from '../../assets/images/square-insurance-logo.jpg'
 import { loginWithWechat } from '../../services/auth'
-import { openAgreementPdf } from '../../services/agreement-pdf'
+import { defaultProductAgreements } from '../../services/default-product-agreements'
 import { cachePhone, clearUserProfile, fetchUserProfile } from '../../services/profile'
 import { getLoginDestination } from '../../services/product-entry'
 import { hasAuthSession } from '../../services/session'
+import type { ProductDocument } from '../../services/product-types'
 
 import './index.css'
 
 export default function LoginPage() {
   const [agreementAccepted, setAgreementAccepted] = useState(false)
   const [loggingIn, setLoggingIn] = useState(false)
+  const [activeAgreement, setActiveAgreement] = useState<{ title: string; document: ProductDocument } | null>(null)
   const [statusBarHeight] = useState(() => Taro.getWindowInfo().statusBarHeight ?? 0)
   const loginPending = useRef(false)
   const pageActive = useRef(true)
@@ -43,6 +46,12 @@ export default function LoginPage() {
 
   const remindAgreement = () => {
     Taro.showToast({ title: '请先阅读并同意用户服务协议和隐私协议', icon: 'none' })
+  }
+
+  const showAgreement = (type: 'privacy' | 'service') => {
+    setActiveAgreement(type === 'privacy'
+      ? { title: '隐私协议', document: defaultProductAgreements[1] }
+      : { title: '用户协议', document: defaultProductAgreements[0] })
   }
 
   const goBack = () => {
@@ -180,11 +189,28 @@ export default function LoginPage() {
         </Label>
         <View className='login-agreement-copy'>
           <Text>我已阅读并同意</Text>
-          <Text className='agreement-link' onClick={() => openAgreementPdf('privacy')}>《隐私协议》</Text>
+          <Text className='agreement-link' onClick={() => showAgreement('privacy')}>《隐私协议》</Text>
           <Text>和</Text>
-          <Text className='agreement-link' onClick={() => openAgreementPdf('user-service')}>《用户服务协议》</Text>
+          <Text className='agreement-link' onClick={() => showAgreement('service')}>《用户服务协议》</Text>
         </View>
       </CheckboxGroup>
+
+      {activeAgreement && (
+        <View className='login-agreement-mask' catchMove onClick={() => setActiveAgreement(null)}>
+          <View className='login-agreement-dialog' onClick={(event) => event.stopPropagation()}>
+            <View className='login-agreement-header'>
+              <Text className='login-agreement-title'>{activeAgreement.title}</Text>
+              <Button className='login-agreement-close' ariaLabel='关闭协议' onClick={() => setActiveAgreement(null)}>×</Button>
+            </View>
+            <ScrollView key={activeAgreement.title} className='login-agreement-content' scrollY>
+              {activeAgreement.document.content.map((html, index) => (
+                <RichText key={index} className='login-agreement-text' nodes={html} />
+              ))}
+            </ScrollView>
+            <Button className='login-agreement-dismiss' onClick={() => setActiveAgreement(null)}>我知道了</Button>
+          </View>
+        </View>
+      )}
     </View>
   )
 }
