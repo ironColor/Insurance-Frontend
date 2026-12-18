@@ -139,7 +139,7 @@ export default function LoginPage() {
       <View className='login-visual'>
         <View className='brand-block'>
           <Image className='brand-logo' src={loginLogo} mode='aspectFit' />
-          <Text className='login-headline'>正方体保险</Text>
+          <Text className='login-headline'>正方形保险</Text>
           <Text className='login-description'>专业 · 稳健 · 安心保障</Text>
         </View>
 
