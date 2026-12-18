@@ -12,7 +12,7 @@ export function newOrderRequest(draft: InsuranceDraft, channel: string): PayRequ
     const plan = getSelectedPlan(group, draft.selectedPlans)
     return plan ? [{ groupId: group.id, groupName: group.name, classify: group.classify, insCompanyName: group.company, groupDesc: group.description, sort: group.sort,
       guaranteeTimeBegin: group.guaranteeTimeBegin, guaranteeTimeEnd: group.guaranteeTimeEnd,
-      planList: [{ planId: plan.id, planName: plan.name, planDesc: plan.description, price: plan.premium, sort: plan.sort }] }] : []
+      planList: [{ planId: plan.id, planName: plan.name, price: plan.premium, sort: plan.sort }] }] : []
   })
   if (!planGroupList.length) throw new Error('请选择投保方案')
   const blockConfigList = config.fieldGroups.map(group => {

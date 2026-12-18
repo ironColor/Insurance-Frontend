@@ -236,7 +236,7 @@
 
 .service-label {
   color: #758294;
-  font-size: 30px;
+  font-size: 28px;
   line-height: 1.4;
 }
 
@@ -251,7 +251,7 @@
 .service-value {
   margin-top: 4px;
   color: #26364d;
-  font-size: 36px;
+  font-size: 34px;
   font-weight: 600;
   line-height: 1.4;
   overflow-wrap: anywhere;
@@ -265,7 +265,7 @@
 .service-action {
   margin-left: 18px;
   color: #728094;
-  font-size: 28px;
+  font-size: 26px;
 }
 
 .service-divider {
@@ -322,10 +322,18 @@
   overflow-wrap: anywhere;
 }
 
-.agreement-link {
-  color: #2d9cdd;
-  text-decoration: underline;
-  text-decoration-color: rgba(45, 156, 221, 0.35);
+.agreement-area-flow {
+  align-items: flex-start;
+}
+
+.agreement-area-flow .agreement-links {
+  display: block;
+  flex: 1;
+}
+
+.agreement-area .agreement-link {
+  color: #1767c4;
+  text-decoration: none;
 }
 
 .fixed-action-bar {

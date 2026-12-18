@@ -47,6 +47,8 @@ export default function ProductIntroPage() {
   const images = pageConfig.media.images || []
   const hasImages = pageConfig.media.mode === 'images' && images.length > 0
   const agreements = pageConfig.agreements.length ? pageConfig.agreements : defaultProductAgreements
+  const flowAgreements = agreements.length >= 3
+  const agreementPrefix = <Text className='agreement-prefix'>我已阅读并同意</Text>
 
   const callService = () => {
     const phoneNumber = config.servicePhone.replace(/[\s-]/g, '')
@@ -146,18 +148,20 @@ export default function ProductIntroPage() {
       </View>
 
       <View className='fixed-action-bar'>
-        <View className='agreement-area' onClick={() => setAgreementAccepted((value) => !value)}>
+        <View className={`agreement-area${flowAgreements ? ' agreement-area-flow' : ''}`} onClick={() => setAgreementAccepted((value) => !value)}>
           <View className={`agreement-checkbox ${agreementAccepted ? 'agreement-checkbox-checked' : ''}`}>
             {agreementAccepted && <Text className='agreement-checkmark'>✓</Text>}
           </View>
-          <Text className='agreement-prefix'>我已阅读并同意</Text>
+          {!flowAgreements && agreementPrefix}
           <View className='agreement-links'>
+            {flowAgreements && agreementPrefix}
             {agreements.map((agreement, index) => (
-              <Text key={agreement.id} className='agreement-link' onClick={(event) => {
-                event.stopPropagation()
-                showAgreement(agreement)
-              }}>
-                《{agreement.title}》{index < agreements.length - 1 ? ',' : ''}
+              <Text key={agreement.id}>
+                <Text className='agreement-link' onClick={(event) => {
+                  event.stopPropagation()
+                  showAgreement(agreement)
+                }}>《{agreement.title}》</Text>
+                {index < agreements.length - 1 ? (flowAgreements ? '、' : ',') : ''}
               </Text>
             ))}
           </View>
