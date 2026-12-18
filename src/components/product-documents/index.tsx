@@ -10,12 +10,20 @@ import ProductFilePreview from './file-preview'
 import './index.css'
 
 export default function ProductDocuments({ documents }: { documents: ProductDocument[] }) {
-  const [selectedId, setSelectedId] = useState(documents[0]?.id || '')
+  const [selectedType, setSelectedType] = useState(documents[0]?.agreementType || '')
   const [typeLabels, setTypeLabels] = useState<ReadonlyMap<string, string>>()
   const [previewDocument, setPreviewDocument] = useState<ProductDocument | null>(null)
   const [openingLinkId, setOpeningLinkId] = useState<string | null>(null)
   const openingLink = useRef(false)
-  const hasDocumentTypes = documents.some(document => document.agreementType)
+  const groupsByType = new Map<string, ProductDocument[]>()
+  for (const document of documents) {
+    const type = document.agreementType || ''
+    const group = groupsByType.get(type)
+    if (group) group.push(document)
+    else groupsByType.set(type, [document])
+  }
+  const types = [...groupsByType.keys()]
+  const hasDocumentTypes = types.some(Boolean)
 
   useEffect(() => {
     if (!hasDocumentTypes) return
@@ -28,11 +36,9 @@ export default function ProductDocuments({ documents }: { documents: ProductDocu
     return () => { active = false }
   }, [hasDocumentTypes])
 
-  const selected = documents.find(document => document.id === selectedId) || documents[0]
+  const activeType = groupsByType.has(selectedType) ? selectedType : types[0]
+  const selected = groupsByType.get(activeType)
   if (!selected) return null
-  const openEntries = selected.contentType === 'link' && selected.links?.length
-    ? selected.links.map((link, index) => ({ ...selected, id: `${selected.id}:${index}`, title: link.title, url: link.url }))
-    : [selected]
 
   const openDocument = async (document: ProductDocument) => {
     if (openingLink.current) return
@@ -57,37 +63,49 @@ export default function ProductDocuments({ documents }: { documents: ProductDocu
     <>
       <View className='product-documents'>
         <View className='product-document-tabs-sticky'>
-          <ScrollView className='product-document-tabs' scrollX scrollIntoView={`product-document-tab-${documents.indexOf(selected)}`} scrollWithAnimation>
+          <ScrollView className='product-document-tabs' scrollX scrollIntoView={`product-document-tab-${types.indexOf(activeType)}`} scrollWithAnimation>
             <View className='product-document-tabs-track'>
-              {documents.map((document, index) => {
-                const label = typeLabels?.get(document.agreementType ?? '') || '产品文件'
+              {types.map((type, index) => {
+                const label = typeLabels?.get(type) || '产品文件'
                 return (
                   <Button
                     id={`product-document-tab-${index}`}
-                    key={document.id}
-                    className={`product-document-tab${document.id === selected.id ? ' product-document-tab-active' : ''}`}
+                    key={type}
+                    className={`product-document-tab${type === activeType ? ' product-document-tab-active' : ''}`}
                     ariaLabel={label}
-                    onClick={() => setSelectedId(document.id)}
+                    onClick={() => setSelectedType(type)}
                   >{label}</Button>
                 )
               })}
             </View>
           </ScrollView>
         </View>
-        <View key={selected.id} className='product-document-content'>
-          {selected.contentType === 'text' ? (
-            selected.content.length
-              ? selected.content.map((content, index) => <RichText key={index} className='product-document-text' nodes={content} />)
-              : <Text className='product-document-empty'>暂无内容</Text>
-          ) : (
-            <View className='product-document-open-list'>
-              {openEntries.map((entry) => (
-                <Button key={entry.id} className='product-document-open' loading={openingLinkId === entry.id} disabled={openingLinkId !== null} onClick={() => void openDocument(entry)}>
-                  {entry.fileName || entry.title}
-                </Button>
-              ))}
-            </View>
-          )}
+        <View key={activeType} className='product-document-content'>
+          {selected.map((document) => {
+            const openEntries = document.contentType === 'link' && document.links?.length
+              ? document.links.map((link, index) => ({ ...document, id: `${document.id}:${index}`, title: link.title, url: link.url }))
+              : [document]
+            return (
+              <View key={document.id} className='product-document-item'>
+                {document.contentType === 'text' ? (
+                  <>
+                    {selected.length > 1 && document.title && <Text className='product-document-title'>{document.title}</Text>}
+                    {document.content.length
+                      ? document.content.map((content, index) => <RichText key={index} className='product-document-text' nodes={content} />)
+                      : <Text className='product-document-empty'>暂无内容</Text>}
+                  </>
+                ) : (
+                  <View className='product-document-open-list'>
+                    {openEntries.map((entry) => (
+                      <Button key={entry.id} className='product-document-open' loading={openingLinkId === entry.id} disabled={openingLinkId !== null} onClick={() => void openDocument(entry)}>
+                        {entry.fileName || entry.title}
+                      </Button>
+                    ))}
+                  </View>
+                )}
+              </View>
+            )
+          })}
         </View>
       </View>
       {previewDocument && <ProductFilePreview key={previewDocument.id} document={previewDocument} onClose={() => setPreviewDocument(null)} />}

@@ -278,7 +278,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-bottom: 8px;
+  margin-bottom: 24px;
   padding: 14px 0;
   color: #7f8e9d;
   font-size: 29px;
@@ -373,7 +373,7 @@
   display: block;
   margin-top: 18px;
   color: #7d8998;
-  font-size: 30px;
+  font-size: 24px;
   font-weight: 500;
   line-height: 1.4;
   text-align: center;

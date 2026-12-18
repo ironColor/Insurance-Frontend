@@ -190,7 +190,13 @@ export function insuredFieldError(field: InsuredField, raw: string): string {
   const type = insuredFieldType(field)
   if (field.required && !value) return `请${type === '单选' || type === '多选' || type === '日期' ? '选择' : '输入'}${field.name}`
   if (!value) return ''
-  if (type === '身份证' && !/^\d{17}[\dXx]$/.test(value)) return '请输入18位身份证号码'
+  if (type === '身份证') {
+    if (!/^\d{17}[\dXx]$/.test(value)) return '请输入18位身份证号码'
+    const weights = [7, 9, 10, 5, 8, 4, 2, 1, 6, 3, 7, 9, 10, 5, 8, 4, 2]
+    const sum = weights.reduce((total, weight, index) => total + Number(value[index]) * weight, 0)
+    const checkDigit = '10X98765432'[sum % 11]
+    if (value[17].toUpperCase() !== checkDigit) return '身份证号码最后一位校验码不正确'
+  }
   if (type === '手机' && !/^1\d{10}$/.test(value)) return '请输入11位手机号'
   if (type === '邮箱' && !isEmailAddress(value)) return '请输入正确的邮箱地址'
   if (type === '单选' && !field.options?.includes(value)) return `请重新选择${field.name}`
