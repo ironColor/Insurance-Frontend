@@ -199,7 +199,7 @@
 .service-row {
   display: flex;
   align-items: center;
-  min-height: 140px;
+  min-height: 108px;
 }
 
 .service-row-phone {
@@ -210,21 +210,21 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 62px;
-  height: 62px;
-  margin-right: 24px;
-  border-radius: 18px;
+  width: 48px;
+  height: 48px;
+  margin-right: 22px;
+  border-radius: 14px;
   background: #edf8ff;
 }
 
 .service-icon {
   color: #559cd6;
-  font-size: 36px;
+  font-size: 28px;
   font-weight: 700;
 }
 
 .service-icon-phone {
-  font-size: 33px;
+  font-size: 25px;
 }
 
 .service-info {
@@ -236,7 +236,7 @@
 
 .service-label {
   color: #758294;
-  font-size: 28px;
+  font-size: 22px;
   line-height: 1.4;
 }
 
@@ -251,7 +251,7 @@
 .service-value {
   margin-top: 4px;
   color: #26364d;
-  font-size: 34px;
+  font-size: 27px;
   font-weight: 600;
   line-height: 1.4;
   overflow-wrap: anywhere;
@@ -265,24 +265,23 @@
 .service-action {
   margin-left: 18px;
   color: #728094;
-  font-size: 26px;
+  font-size: 20px;
 }
 
 .service-divider {
   height: 1px;
-  margin-left: 88px;
+  margin-left: 70px;
   background: #edf1f5;
 }
 
 .agreement-area {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: center;
-  margin-bottom: 24px;
-  padding: 14px 0;
+  margin-bottom: 16px;
   color: #7f8e9d;
-  font-size: 29px;
-  line-height: 44px;
+  font-size: 21px;
+  line-height: 34px;
 }
 
 .agreement-checkbox {
@@ -290,9 +289,10 @@
   flex: 0 0 auto;
   align-items: center;
   justify-content: center;
-  width: 46px;
-  height: 46px;
-  margin-right: 12px;
+  width: 28px;
+  height: 28px;
+  margin-top: 2px;
+  margin-right: 10px;
   border: 2px solid #aebdca;
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.9);
@@ -305,7 +305,7 @@
 
 .agreement-checkmark {
   color: #ffffff;
-  font-size: 30px;
+  font-size: 19px;
   font-weight: 700;
   line-height: 1;
 }
@@ -451,7 +451,6 @@
   color: #536277;
   font-size: 27px;
   line-height: 1.9;
-  white-space: pre-wrap;
 }
 
 .agreement-modal-button {

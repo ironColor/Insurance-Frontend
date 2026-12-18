@@ -478,7 +478,6 @@
   color: #536277;
   font-size: 27px;
   line-height: 1.9;
-  white-space: pre-wrap;
 }
 
 .insure-notice-text + .insure-notice-text { margin-top: 20px; }
