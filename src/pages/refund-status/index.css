@@ -10,27 +10,27 @@
 .refund-status-processing .refund-status-hero-icon, .refund-status-processing .refund-status-badge { color: #df882b; background: #fff3e6; }
 .refund-status-failed .refund-status-hero-icon, .refund-status-failed .refund-status-badge { color: #d35454; background: #fff0f0; }
 .refund-status-section-heading { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; }
-.refund-status-section-icon { flex: 0 0 auto; color: #2160ff; font-size: 30px; line-height: 1.4; }
+.refund-status-section-icon { flex: 0 0 auto; color: #2e92c4; font-size: 30px; line-height: 1.4; }
 .refund-status-section-title { display: block; margin-bottom: 16px; color: #252c3b; font-size: 28px; font-weight: 700; line-height: 1.5; overflow-wrap: anywhere; }
 .refund-status-section-heading .refund-status-section-title { margin: 0; }
 .refund-status-plan + .refund-status-plan { margin-top: 14px; padding-top: 14px; border-top: 1px solid #eceef4; }
 .refund-status-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; padding: 15px 0; font-size: 26px; line-height: 1.7; }
 .refund-status-label { min-width: 0; flex: 0 1 30%; color: #7d8799; overflow-wrap: anywhere; }
 .refund-status-value { min-width: 0; flex: 1; color: #252c3b; text-align: right; overflow-wrap: anywhere; word-break: break-all; }
-.refund-status-row-prominent .refund-status-value { color: #2160ff; font-size: 28px; font-weight: 700; }
+.refund-status-row-prominent .refund-status-value { color: #2e92c4; font-size: 28px; font-weight: 700; }
 .refund-status-success .refund-status-row-prominent .refund-status-value { color: #16a276; }
 .refund-status-divider { height: 1px; margin: 14px 0; background: #eceef4; }
 .refund-status-footer { margin-top: 40px; margin-bottom: 0; }
 .refund-status-note { display: flex; align-items: flex-start; gap: 16px; padding: 22px 24px; border: 1px solid #e7eaf1; border-radius: 18px; color: #657086; background: #f8f9fc; font-size: 24px; line-height: 1.8; }
-.refund-status-note-icon { flex: 0 0 auto; color: #2160ff; font-size: 28px; line-height: 1.5; }
+.refund-status-note-icon { flex: 0 0 auto; color: #2e92c4; font-size: 28px; line-height: 1.5; }
 .refund-status-note-copy { min-width: 0; flex: 1; overflow-wrap: anywhere; }
 .refund-status-action { box-sizing: border-box; display: flex; align-items: center; justify-content: center; width: 100%; min-height: 86px; margin: 20px 0 0; padding: 18px 24px; border: 1px solid #e2e6ee; border-radius: 44px; color: #657086; background: #fff; font-size: 26px; line-height: 1.5; }
 .refund-status-action::after { border: 0; }
 .refund-status-button-hover { opacity: .82; }
 .refund-status-state { display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 24px; min-height: 70vh; padding: 44px 28px; text-align: center; }
-.refund-status-state-icon { display: flex; align-items: center; justify-content: center; width: 100px; height: 100px; border-radius: 50%; color: #7d9bc4; background: #e5effe; font-size: 50px; }
+.refund-status-state-icon { display: flex; align-items: center; justify-content: center; width: 100px; height: 100px; border-radius: 50%; color: #7d9bc4; background: #e5f5fe; font-size: 50px; }
 .refund-status-state-title { color: #425d7c; font-size: 30px; font-weight: 600; line-height: 1.5; }
 .refund-status-state-copy { max-width: 100%; color: #91a2b6; font-size: 24px; line-height: 1.8; overflow-wrap: anywhere; }
 .refund-status-error-copy { margin-top: 14px; padding: 16px 20px; border-radius: 12px; color: #c75b50; background: #fff4f2; font-size: 23px; line-height: 1.8; overflow-wrap: anywhere; }
-.refund-status-spinner { width: 48px; height: 48px; border: 5px solid #c5daf8; border-top-color: #4c93ef; border-radius: 50%; animation: refund-status-spin .8s linear infinite; }
+.refund-status-spinner { width: 48px; height: 48px; border: 5px solid #c5e6f8; border-top-color: #2e92c4; border-radius: 50%; animation: refund-status-spin .8s linear infinite; }
 @keyframes refund-status-spin { to { transform: rotate(360deg); } }

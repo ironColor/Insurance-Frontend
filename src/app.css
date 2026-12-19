@@ -31,9 +31,9 @@ swiper-item {
   font-weight: 500;
   line-height: 1.5;
 }
-.ui-primary-button { color: #fff; background: linear-gradient(135deg, #5a9ef7, #347fea); box-shadow: 0 10px 22px rgba(69, 139, 232, .14); }
-.ui-secondary-button { border: 1px solid #dce7f4; color: #718aa5; background: #fff; }
-.ui-primary-button[disabled] { color: #fff; background: #94bbef; box-shadow: none; }
+.ui-primary-button { color: #fff; background: linear-gradient(135deg, #38b0f8, #2e92c4); box-shadow: 0 10px 22px rgba(56, 176, 248, .14); }
+.ui-secondary-button { border: 1px solid #dcecf4; color: #718aa5; background: #fff; }
+.ui-primary-button[disabled] { color: #fff; background: #94cfef; box-shadow: none; }
 .ui-secondary-button[disabled] { color: #a1afbf; background: #f5f8fc; }
 .ui-primary-button::after, .ui-secondary-button::after { border: 0; }
 .ui-button-hover { opacity: .82; }
@@ -46,7 +46,7 @@ swiper-item {
   padding: 48px 32px calc(48px + env(safe-area-inset-bottom));
   gap: 24px;
   color: #8499af;
-  background: linear-gradient(180deg, #edf5ff 0, #f5f8fc 360px, #f5f8fc 100%);
+  background: linear-gradient(180deg, #edf9ff 0, #f5f8fc 360px, #f5f8fc 100%);
   font-size: 24px;
   line-height: 1.8;
   text-align: center;
@@ -57,8 +57,8 @@ swiper-item {
 .ui-state .ui-primary-button, .ui-state .ui-secondary-button { width: auto; min-width: 240px; max-width: 100%; margin-top: 8px; padding-right: 40px; padding-left: 40px; }
 .ui-state-actions { display: flex; width: 100%; max-width: 440px; margin-top: 8px; flex-direction: column; gap: 20px; }
 .ui-state .ui-state-actions .ui-primary-button, .ui-state .ui-state-actions .ui-secondary-button { width: 100%; min-width: 0; margin: 0; }
-.ui-state-spinner { width: 48px; height: 48px; border: 5px solid #c5daf8; border-top-color: #4c93ef; border-radius: 50%; animation: ui-state-spin .8s linear infinite; }
-.ui-state-mark { display: flex; align-items: center; justify-content: center; width: 100px; height: 100px; border-radius: 50%; color: #7d9bc4; background: #e5effe; font-size: 50px; line-height: 1; }
+.ui-state-spinner { width: 48px; height: 48px; border: 5px solid #c5e6f8; border-top-color: #2e92c4; border-radius: 50%; animation: ui-state-spin .8s linear infinite; }
+.ui-state-mark { display: flex; align-items: center; justify-content: center; width: 100px; height: 100px; border-radius: 50%; color: #7d9bc4; background: #e5f5fe; font-size: 50px; line-height: 1; }
 @keyframes ui-state-spin { to { transform: rotate(360deg); } }
 
 /* 后台富文本使用 Quill 的 class 表达字号、对齐等格式，小程序端需补齐对应样式。 */

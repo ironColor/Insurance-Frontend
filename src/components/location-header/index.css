@@ -28,7 +28,7 @@
   height: 29px;
   margin-right: 14px;
   flex: 0 0 auto;
-  border: 3px solid #4a94ff;
+  border: 3px solid #2e92c4;
   border-radius: 50% 50% 50% 12%;
   transform: rotate(-45deg);
 }
@@ -40,7 +40,7 @@
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: #4a94ff;
+  background: #2e92c4;
 }
 
 .location-copy {
@@ -148,7 +148,7 @@
   display: flex;
   padding: 0 30px;
   flex: 0 0 auto;
-  border-bottom: 1px solid #e7edf5;
+  border-bottom: 1px solid #e7f0f5;
 }
 
 .region-selector-step {
@@ -163,7 +163,7 @@
 }
 
 .region-selector-step-active {
-  border-bottom-color: #4a94ff;
+  border-bottom-color: #2e92c4;
 }
 
 .region-selector-step-label {
@@ -181,7 +181,7 @@
 }
 
 .region-selector-step-active .region-selector-step-name {
-  color: #4a94ff;
+  color: #2e92c4;
 }
 
 .region-selector-options {
@@ -204,8 +204,8 @@
 }
 
 .region-selector-option-selected {
-  color: #4a94ff;
-  background: #edf5ff;
+  color: #2e92c4;
+  background: #edf9ff;
   font-weight: 600;
 }
 
@@ -224,7 +224,7 @@
   gap: 20px;
   padding: 24px 30px 28px;
   flex: 0 0 auto;
-  border-top: 1px solid #e7edf5;
+  border-top: 1px solid #e7f0f5;
 }
 
 .region-selector-action {
@@ -243,15 +243,15 @@
 
 .region-selector-cancel {
   color: #6d829e;
-  background: #f0f5fc;
+  background: #f0f8fc;
 }
 
 .region-selector-confirm {
   color: #fff;
-  background: linear-gradient(110deg, #5aa5ff, #4a94ff);
+  background: linear-gradient(110deg, #38b0f8, #2e92c4);
 }
 
 .region-selector-confirm[disabled] {
-  color: #9ab8df;
-  background: #e8f1ff;
+  color: #9ac7df;
+  background: #e8f7ff;
 }

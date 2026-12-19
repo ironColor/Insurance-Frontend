@@ -2,7 +2,7 @@
   min-height: 100vh;
   padding: 24px 32px calc(48px + env(safe-area-inset-bottom));
   color: #16283c;
-  background: linear-gradient(180deg, #eef3fb, #f5f8fd 620px);
+  background: linear-gradient(180deg, #eef6fb, #f5f8fd 620px);
 }
 
 .about-section {
@@ -19,7 +19,7 @@
 
 .about-introduction,
 .about-credential {
-  border: 1px solid #e0e9f4;
+  border: 1px solid #e0edf4;
   border-radius: 24px;
   background: #fff;
   box-shadow: 0 10px 28px rgba(32, 72, 112, 0.05);
@@ -73,7 +73,7 @@
 .about-activity-image {
   display: block;
   width: 100%;
-  background: #e8eff8;
+  background: #e8f2f8;
 }
 
 .about-credential-image {
@@ -95,7 +95,7 @@
 
 .about-credential-action {
   margin-top: 6px;
-  color: #2d66bd;
+  color: #23719f;
   font-size: 24px;
 }
 

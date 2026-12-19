@@ -2,7 +2,7 @@
   min-height: 100vh;
   padding-bottom: calc(126px + env(safe-area-inset-bottom));
   color: #2a3a51;
-  background: linear-gradient(180deg, #e7f2ff 0%, #edf6ff 42%, #f4f8fc 100%);
+  background: linear-gradient(180deg, #e7f7ff 0%, #edf9ff 42%, #f4f8fc 100%);
 }
 
 .profile-hero {
@@ -13,7 +13,7 @@
   padding: 54px 54px 44px;
   overflow: hidden;
   color: #ffffff;
-  background: linear-gradient(120deg, #4d9cf6 0%, #2e76e8 58%, #2c6ee0 100%);
+  background: linear-gradient(120deg, #55b6fb 0%, #75c3fc 58%, #ade0ff 100%);
 }
 
 .profile-hero::before,
@@ -50,8 +50,8 @@
   flex: 0 0 auto;
   border: 5px solid rgba(255, 255, 255, 0.25);
   border-radius: 50%;
-  color: #397ddf;
-  background: #dcecff;
+  color: #2e92c4;
+  background: #dcf3ff;
   font-size: 45px;
   font-weight: 700;
 }
@@ -110,7 +110,7 @@
   padding: 0;
   border: 0;
   border-radius: 18px;
-  color: #3481e6;
+  color: #2e92c4;
   background: rgba(255, 255, 255, 0.96);
   box-shadow: 0 14px 36px rgba(48, 104, 167, 0.07);
   font-size: 28px;
@@ -123,7 +123,7 @@
 }
 
 .logout-button-hover {
-  background: #edf5ff;
+  background: #edf9ff;
 }
 
 .mine-menu {
@@ -172,11 +172,11 @@
 }
 
 .mine-page { background: #f5f8fc; }
-.profile-hero { display: flex; align-items: stretch; min-height: 0; padding-right: 34px; padding-bottom: 86px; padding-left: 34px; background: linear-gradient(135deg, #5a9ef7 0%, #76b3fc 65%, #9dccff 100%); flex-direction: column; }
+.profile-hero { display: flex; align-items: stretch; min-height: 0; padding-right: 34px; padding-bottom: 86px; padding-left: 34px; background: linear-gradient(135deg, #55b6fb 0%, #75c3fc 65%, #ade0ff 100%); flex-direction: column; }
 .profile-hero::before { top: -90px; right: -110px; width: 360px; height: 360px; background: rgba(255, 255, 255, .045); }
 .profile-hero::after { right: 90px; bottom: -230px; width: 330px; height: 330px; background: rgba(255, 255, 255, .04); }
 .mine-identity { position: relative; z-index: 1; display: flex; align-items: center; }
-.profile-avatar { width: 120px; height: 120px; border: 4px solid rgba(255, 255, 255, .58); color: #438ff5; background: #fff; box-shadow: 0 12px 26px rgba(67, 143, 245, .12); }
+.profile-avatar { width: 120px; height: 120px; border: 4px solid rgba(255, 255, 255, .58); color: #2e92c4; background: #fff; box-shadow: 0 12px 26px rgba(46, 146, 196, .12); }
 .profile-copy { margin-left: 23px; }
 .profile-phone { font-size: 32px; letter-spacing: 0; }
 .profile-hero-subtitle { margin-top: 6px; color: rgba(255, 255, 255, .8); font-size: 22px; }
@@ -184,10 +184,10 @@
 .mine-content { margin-top: -48px; padding: 0 28px 28px; }
 .mine-account-heading { display: flex; align-items: baseline; justify-content: space-between; margin: 34px 3px 18px; color: #183654; font-size: 29px; font-weight: 700; }
 .mine-account-heading text + text { color: #95a6b7; font-size: 21px; font-weight: 400; }
-.mine-menu { margin-top: 0; padding: 0 25px; border: 1px solid #e9f0f8; border-radius: 25px; background: #fff; box-shadow: 0 12px 30px rgba(32, 72, 112, .045); }
+.mine-menu { margin-top: 0; padding: 0 25px; border: 1px solid #e9f3f8; border-radius: 25px; background: #fff; box-shadow: 0 12px 30px rgba(32, 72, 112, .045); }
 .mine-menu-row { min-height: 110px; }
-.mine-menu-icon { width: 62px; height: 62px; border-radius: 19px; color: #438ff5; background: #e8f2ff; font-size: 24px; }
+.mine-menu-icon { width: 62px; height: 62px; border-radius: 19px; color: #2e92c4; background: #e8f7ff; font-size: 24px; }
 .mine-menu-name { margin-left: 22px; color: #29445f; font-size: 26px; font-weight: 600; }
 .mine-menu-arrow { color: #a5b5c5; font-size: 38px; }
-.logout-button { height: 90px; margin-top: 32px; border: 1px solid #e3edf7; border-radius: 22px; color: #438ff5; background: #fff; box-shadow: none; font-size: 25px; line-height: 90px; }
-.mine-page .navigation-item-active { color: #438ff5; }
+.logout-button { height: 90px; margin-top: 32px; border: 1px solid #e3edf7; border-radius: 22px; color: #2e92c4; background: #fff; box-shadow: none; font-size: 25px; line-height: 90px; }
+.mine-page .navigation-item-active { color: #38b0f8; }

@@ -1,4 +1,4 @@
 export default definePageConfig({
   navigationStyle: 'custom',
-  backgroundColor: '#eef4fe'
+  backgroundColor: '#eef8fe'
 })

@@ -2,7 +2,7 @@
   min-height: 100vh;
   padding: 20px 32px calc(48px + env(safe-area-inset-bottom));
   color: #16283c;
-  background: linear-gradient(180deg, #eef3fb 0%, #f2f6fc 40%, #f5f8fd 100%);
+  background: linear-gradient(180deg, #eef6fb 0%, #f2f9fc 40%, #f5f8fd 100%);
 }
 
 .contacts-title,
@@ -51,8 +51,8 @@
   height: 46px;
   flex: 0 0 auto;
   border-radius: 50%;
-  color: #2f6fe4;
-  background: #e3edff;
+  color: #2e92c4;
+  background: #e3f5ff;
   font-size: 25px;
   font-weight: 700;
   line-height: 1;
@@ -81,8 +81,8 @@
 .contact-region {
   padding: 3px 14px;
   border-radius: 9px;
-  color: #4b86e5;
-  background: #e8f1ff;
+  color: #2e92c4;
+  background: #e8f7ff;
   font-size: 20px;
   font-weight: 500;
   line-height: 1.45;
@@ -102,7 +102,7 @@
 }
 
 .contact-phone {
-  color: #2b6fe3;
+  color: #2e92c4;
   font-size: 27px;
   font-weight: 700;
   letter-spacing: 0.5px;

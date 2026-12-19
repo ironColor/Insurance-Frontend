@@ -183,7 +183,7 @@ export default function LoginPage() {
             value='agreement'
             checked={agreementAccepted}
             disabled={loggingIn}
-            color='#2264d5'
+            color='#23719f'
             ariaLabel='已阅读并同意用户服务协议和隐私协议'
           />
         </Label>

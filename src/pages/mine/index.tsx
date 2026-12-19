@@ -43,7 +43,7 @@ export default function MinePage() {
       content: '确定退出登录？',
       cancelText: '取消',
       confirmText: '确定',
-      confirmColor: '#438ff5'
+      confirmColor: '#2e92c4'
     })
 
     if (!result.confirm) return

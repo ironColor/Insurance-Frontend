@@ -1,6 +1,6 @@
 export default definePageConfig({
   navigationStyle: 'custom',
-  backgroundColor: '#eaf4ff',
+  backgroundColor: '#eaf8ff',
   enablePullDownRefresh: false
 })
 

@@ -6,9 +6,9 @@
   flex-direction: column;
   color: #142238;
   background:
-    radial-gradient(ellipse at right top, #e1edfc 0%, transparent 36%),
-    radial-gradient(ellipse at left bottom, #e1ebfb 0%, transparent 39%),
-    linear-gradient(180deg, #f7fafd 18%, #eef4fe 100%);
+    radial-gradient(ellipse at right top, #e1f3fc 0%, transparent 36%),
+    radial-gradient(ellipse at left bottom, #e1f2fb 0%, transparent 39%),
+    linear-gradient(180deg, #f7fafd 18%, #eef8fe 100%);
 }
 
 .login-header {
@@ -99,7 +99,7 @@
   left: 0;
   height: 21px;
   border-radius: 11px;
-  background: #e9f0fc;
+  background: #e9f5fc;
   content: '';
 }
 
@@ -108,14 +108,14 @@
   width: 16%;
   height: 64%;
   border-radius: 9px;
-  background: #e1edfc;
+  background: #e1f3fc;
 }
 
 .login-building:nth-child(2),
 .login-building:nth-child(4) {
   width: 20%;
   height: 88%;
-  background: #d5e5fc;
+  background: #d5eefc;
 }
 
 .login-building:nth-child(3) {
@@ -137,17 +137,17 @@
   width: 16px;
   height: 16px;
   border-radius: 2px;
-  background: #eef5ff;
+  background: #eef9ff;
   content: '';
 }
 
 .login-building:first-child::before {
-  box-shadow: 32px 0 #eef5ff;
+  box-shadow: 32px 0 #eef9ff;
 }
 
 .login-building:nth-child(2)::before,
 .login-building:nth-child(4)::before {
-  box-shadow: 35px 0 #eef5ff, 0 42px #eef5ff;
+  box-shadow: 35px 0 #eef9ff, 0 42px #eef9ff;
 }
 
 .login-actions {
@@ -174,7 +174,7 @@
 
 .wechat-login-button {
   color: #fff;
-  background: linear-gradient(108deg, #1e5dcf, #4c88e8);
+  background: linear-gradient(108deg, #23719f, #2e92c4);
   box-shadow: 0 22px 40px rgba(35, 88, 193, 0.28);
 }
 
@@ -184,13 +184,13 @@
 
 .wechat-login-button[disabled] {
   color: #fff;
-  background: linear-gradient(108deg, #1e5dcf, #4c88e8);
+  background: linear-gradient(108deg, #23719f, #2e92c4);
   opacity: 0.72;
 }
 
 .account-login-button[disabled] {
   color: #647f9e;
-  background: #e7eef9;
+  background: #e7f3f9;
 }
 
 .login-agreement {
@@ -224,7 +224,7 @@
 }
 
 .agreement-link {
-  color: #2264d5;
+  color: #23719f;
 }
 
 
