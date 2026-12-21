@@ -2,7 +2,7 @@ import Taro, { useRouter } from '@tarojs/taro'
 import { useEffect, useState } from 'react'
 
 import { decodeProductScene, fetchProductConfig, type ProductConfig, type ProductConfigPage, ProductUnavailableError } from '../services/product'
-import { clearPendingProductEntry, isCurrentProductEntry, productEntryFromQuery, rememberProductEntry } from '../services/product-entry'
+import { clearPendingProductEntry, getInsureLoginUrl, isCurrentProductEntry, productEntryFromQuery, rememberProductEntry } from '../services/product-entry'
 import { hasAuthSession } from '../services/session'
 
 export function useProductConfig(page: ProductConfigPage): {
@@ -32,15 +32,15 @@ export function useProductConfig(page: ProductConfigPage): {
       setLoading(false)
       return
     }
-    const pending = rememberProductEntry(entry)
-    if (!hasAuthSession()) {
-      void Taro.reLaunch({ url: '/pages/login/index' })
+    if (page === 'insure' && !hasAuthSession()) {
+      void Taro.redirectTo({ url: getInsureLoginUrl(entry) })
       return
     }
 
+    const pending = rememberProductEntry(entry)
     const load = async () => {
       try {
-        // scene 可能是短码或 JSON，统一登录后交由服务器解码。
+        // scene 可能是短码或 JSON，统一交由服务器解码。
         const decoded = entry.scene ? await decodeProductScene(entry.scene) : { productId: entry.productId!, shareUser: entry.shareUser }
         if (cancelled || !isCurrentProductEntry(pending.key)) return
         const data = await fetchProductConfig(decoded.productId, page)
@@ -50,8 +50,9 @@ export function useProductConfig(page: ProductConfigPage): {
         clearPendingProductEntry(pending.key)
       } catch (reason) {
         if (cancelled || !isCurrentProductEntry(pending.key)) return
-        if (!hasAuthSession()) {
-          void Taro.reLaunch({ url: '/pages/login/index' })
+        if (page === 'insure' && !hasAuthSession()) {
+          clearPendingProductEntry(pending.key)
+          void Taro.redirectTo({ url: getInsureLoginUrl(entry) })
           return
         }
         if (reason instanceof ProductUnavailableError) {

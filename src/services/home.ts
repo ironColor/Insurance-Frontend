@@ -37,27 +37,39 @@ export function homeProductId(value: unknown): string | undefined {
 }
 
 const HOME_PRODUCT_PAGE_SIZE = 10
+const HOME_PRODUCT_IDS = [
+  '2134851334824087553', // 学平险（幼儿）平安保险02
+  '2134834800741249025' // 学平险（幼儿）平安保险
+]
 
-export async function fetchHomeProducts(pageNum = 1): Promise<{ rows: HomeProduct[]; hasMore: boolean }> {
-  const page = await apiRequest<{ rows?: unknown; total?: number | string }>('/home/productList', 'GET', {
-    pageNum, pageSize: HOME_PRODUCT_PAGE_SIZE, status: '0'
-  }, 'raw')
-  const total = typeof page?.total === 'string' && /^\d+$/.test(page.total) ? Number(page.total) : page?.total
-  if (!Array.isArray(page?.rows) || typeof total !== 'number' || !Number.isSafeInteger(total) || total < 0) {
-    throw new Error('产品列表返回格式异常，请重试')
+export async function fetchHomeProducts(): Promise<HomeProduct[]> {
+  const products = new Map<string, HomeProduct>()
+  for (let pageNum = 1; products.size < HOME_PRODUCT_IDS.length; pageNum++) {
+    const page = await apiRequest<{ rows?: unknown; total?: number | string }>('/home/productList', 'GET', {
+      pageNum, pageSize: HOME_PRODUCT_PAGE_SIZE, status: '0'
+    }, 'raw')
+    const total = typeof page?.total === 'string' && /^\d+$/.test(page.total) ? Number(page.total) : page?.total
+    if (!Array.isArray(page?.rows) || typeof total !== 'number' || !Number.isSafeInteger(total) || total < 0) {
+      throw new Error('产品列表返回格式异常，请重试')
+    }
+
+    for (const item of page.rows) {
+      if (!item || String(item.status) === '1') continue
+      const productId = homeProductId(item.productId)
+      if (!productId || !HOME_PRODUCT_IDS.includes(productId)) continue
+      products.set(productId, {
+        productId,
+        productName: typeof item.productName === 'string' ? item.productName.trim() : '',
+        productTitle: typeof item.productTitle === 'string' ? item.productTitle.trim() : '',
+        logoUrl: typeof item.logoUrl === 'string' ? resolveMediaUrl(item.logoUrl.trim()) : ''
+      })
+    }
+    if (page.rows.length === 0 || pageNum * HOME_PRODUCT_PAGE_SIZE >= total) break
   }
-  const rows: HomeProduct[] = []
-  for (const item of page.rows) {
-    if (!item || String(item.status) === '1') continue
-    const productId = homeProductId(item.productId)
-    if (productId) rows.push({
-      productId,
-      productName: typeof item.productName === 'string' ? item.productName.trim() : '',
-      productTitle: typeof item.productTitle === 'string' ? item.productTitle.trim() : '',
-      logoUrl: typeof item.logoUrl === 'string' ? resolveMediaUrl(item.logoUrl.trim()) : ''
-    })
-  }
-  return { rows, hasMore: page.rows.length > 0 && pageNum * HOME_PRODUCT_PAGE_SIZE < total }
+  return HOME_PRODUCT_IDS.flatMap(id => {
+    const product = products.get(id)
+    return product ? [product] : []
+  })
 }
 
 export function resolveMediaUrl(url?: string): string {

@@ -8,6 +8,7 @@ import { INSURANCE_DRAFT_KEY, InsuranceDraft, ProductConfig, insuredFieldType, i
 import { useProductConfig } from '../../hooks/use-product'
 import { buildProductUrl } from '../../services/product-entry'
 import { openProductDocument } from '../../services/product-document'
+import { fitRichTextHtml } from '../../services/rich-text-html'
 
 import './index.css'
 
@@ -282,7 +283,7 @@ function InsureContent({ productConfig, initialDraft }: { productConfig: Product
               {currentRead && <ScrollView key={currentRead.id} className={`read-content${showImportantNotices ? ' read-content-with-notice' : ''}`} scrollY onScrollToLower={() => setScrolledToEnd(true)} lowerThreshold={12}>
                 <View className={`read-document-body${requiresScroll && hasInlineImages ? ' read-document-body-with-images' : ''}`}>
                   <Text className='read-content-title'>{currentRead.title}</Text>
-                  {currentRead.contentType === 'text' ? currentRead.content.map((paragraph, index) => <RichText className='read-paragraph' key={index} nodes={paragraph} />) : <Button className='ui-secondary-button' hoverClass='ui-button-hover' onClick={async () => {
+                  {currentRead.contentType === 'text' ? currentRead.content.map((paragraph, index) => <RichText className='read-paragraph' key={index} nodes={fitRichTextHtml(paragraph, { fitTables: true })} />) : <Button className='ui-secondary-button' hoverClass='ui-button-hover' onClick={async () => {
                     try {
                       await openProductDocument(currentRead)
                       setOpenedDocuments((items) => [...items.filter((id) => id !== currentRead.id), currentRead.id])
@@ -295,7 +296,7 @@ function InsureContent({ productConfig, initialDraft }: { productConfig: Product
               {showImportantNotices && <View className={`read-important-notice ${currentRead ? 'read-important-float' : 'read-important-only'}`}>
                 {importantNotices.map(notice => <View key={notice.id}>
                   <Text className='read-important-title'>{notice.title}：</Text>
-                  {notice.contentType === 'text' ? notice.content.map((paragraph, index) => <RichText className='read-important-paragraph' key={index} nodes={paragraph} />) : <Button className='ui-secondary-button' onClick={() => void openProductDocument(notice).catch(() => undefined)}>查看文件</Button>}
+                  {notice.contentType === 'text' ? notice.content.map((paragraph, index) => <RichText className='read-important-paragraph' key={index} nodes={fitRichTextHtml(paragraph, { fitTables: true })} />) : <Button className='ui-secondary-button' onClick={() => void openProductDocument(notice).catch(() => undefined)}>查看文件</Button>}
                 </View>)}
               </View>}
             </View>

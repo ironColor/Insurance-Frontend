@@ -1,4 +1,4 @@
-import { Button, Image, Swiper, SwiperItem, Text, View } from '@tarojs/components'
+import { Image, Swiper, SwiperItem, Text, View } from '@tarojs/components'
 import Taro from '@tarojs/taro'
 import { useEffect, useRef, useState } from 'react'
 import RichText from '../../components/rich-text'
@@ -9,7 +9,6 @@ import ServiceShortcuts from '../../components/service-shortcuts'
 import fallbackBanner from '../../assets/images/home-insurance-banner.jpg'
 import { fetchHomeData, fetchHomeProducts, homeProductId, HomeBanner, HomeProduct, InsuranceCompany, resolveMediaUrl } from '../../services/home'
 import { buildProductUrl } from '../../services/product-entry'
-import { hasAuthSession } from '../../services/session'
 
 import './index.css'
 
@@ -20,19 +19,9 @@ export default function HomePage() {
   const [products, setProducts] = useState<HomeProduct[]>([])
   const [productError, setProductError] = useState('')
   const [productLoading, setProductLoading] = useState(true)
-  const [hasMore, setHasMore] = useState(false)
-  const nextPage = useRef(1)
   const fetchingProducts = useRef(false)
   const generation = useRef(0)
-  const goingToLogin = useRef(false)
-
-  const canApply = (ticket: number) => {
-    if (ticket !== generation.current || goingToLogin.current) return false
-    if (hasAuthSession()) return true
-    goingToLogin.current = true
-    void Taro.reLaunch({ url: '/pages/login/index' })
-    return false
-  }
+  const canApply = (ticket: number) => ticket === generation.current
 
   const loadHome = async () => {
     const ticket = generation.current
@@ -50,20 +39,12 @@ export default function HomePage() {
   const loadProducts = async () => {
     if (fetchingProducts.current) return
     const ticket = generation.current
-    const pageNum = nextPage.current
     fetchingProducts.current = true
     setProductLoading(true)
     setProductError('')
     try {
-      const result = await fetchHomeProducts(pageNum)
-      if (!canApply(ticket)) return
-      setProducts(previous => {
-        const byId = new Map((pageNum === 1 ? [] : previous).map(item => [item.productId, item]))
-        result.rows.forEach(item => byId.set(item.productId, item))
-        return Array.from(byId.values())
-      })
-      setHasMore(result.hasMore)
-      nextPage.current = pageNum + 1
+      const products = await fetchHomeProducts()
+      if (canApply(ticket)) setProducts(products)
     } catch (error) {
       if (canApply(ticket)) setProductError(error instanceof Error ? error.message : '产品加载失败')
     } finally {
@@ -76,10 +57,8 @@ export default function HomePage() {
 
   useEffect(() => {
     fetchingProducts.current = false
-    if (canApply(generation.current)) {
-      void loadHome()
-      void loadProducts()
-    }
+    void loadHome()
+    void loadProducts()
     return () => { generation.current++ }
   }, [])
 
@@ -122,7 +101,7 @@ export default function HomePage() {
 
       <View className='home-content'>
         <View className='home-intro'>
-          <Text className='home-intro-kicker'>正方形保险服务</Text>
+          <Text className='home-intro-kicker'>正方形 · 保险服务</Text>
           <Text className='home-intro-title'>为每一份成长，添一份保障</Text>
         </View>
         {banners.length > 0 ? (
@@ -144,12 +123,11 @@ export default function HomePage() {
             <Text className='section-kicker'>精选保障</Text>
             <Text className='section-title'>热门产品</Text>
           </View>
-          {products.length > 0 && <Text className='section-more' onClick={() => openProduct(products[0].productId)}>查看方案  ›</Text>}
         </View>
 
         <View className='product-list'>
           {products.map((product, index) => (
-            <View className='product-card' key={String(product.productId)} onClick={() => openProduct(product.productId)}>
+            <View className='product-card' key={String(product.productId)}>
               {product.logoUrl ? <Image className='product-icon' src={product.logoUrl} mode='aspectFill' />
                 : <View className={`product-icon product-icon-${index % 3}`}><Text>✦</Text></View>}
               <View className='product-info'>
@@ -159,11 +137,9 @@ export default function HomePage() {
                   ? <RichText className='product-description' nodes={product.productTitle} />
                   : <Text className='product-description'>了解保障内容与投保方案</Text>}
               </View>
-              <View className='insure-button'>查看 ›</View>
             </View>
           ))}
           {productError ? <View className='home-error'><Text>{productError}</Text><Text className='home-retry' onClick={() => void loadProducts()}>重新加载 ›</Text></View>
-            : hasMore ? <Button className='home-products-more' disabled={productLoading} onClick={() => void loadProducts()}>{productLoading ? '正在加载…' : '加载更多产品'}</Button>
             : products.length === 0 && <View className='home-empty-card'><Text className='home-empty-title'>{productLoading ? '正在加载产品…' : '暂无推荐产品'}</Text>{!productLoading && <Text className='home-empty-copy'>可稍后再来看看</Text>}</View>}
         </View>
 

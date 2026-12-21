@@ -12,6 +12,40 @@ const quillStyleAdditions: Record<string, string[]> = {
 const openingTag = /<!--[\s\S]*?-->|<([a-z][\w:-]*)(?=[\s/>])((?:[^"'<>]|"[^"]*"|'[^']*')*)>/gi
 const classAttribute = /(\s+class\s*=\s*)(?:"([^"]*)"|'([^']*)'|([^\s"'<>]+))/i
 const styleAttribute = /(\s+style\s*=\s*)(?:"([^"]*)"|'([^']*)'|([^\s"'<>]+))/i
+const inlineStyleAttribute = /(\s+style\s*=\s*)(?:"([^"]*)"|'([^']*)'|([^\s"'<>]+))|"[^"]*"|'[^']*'/gi
+const responsiveImageStyle = 'max-width:100%!important;min-width:0!important;height:auto!important;'
+const tableCellStyle = 'width:auto!important;white-space:normal!important;overflow-wrap:anywhere;'
+const responsiveTableStyles = new Map([
+  ['table', 'width:100%!important;max-width:100%!important;min-width:0!important;table-layout:fixed!important;box-sizing:border-box;'],
+  ['colgroup', 'width:auto!important;'],
+  ['col', 'width:auto!important;'],
+  ['td', tableCellStyle],
+  ['th', tableCellStyle]
+])
+
+/** 把尺寸约束写到小程序 RichText 的节点上。 */
+export function fitRichTextHtml(html: string, { fitTables = false } = {}): string {
+  return html.replace(openingTag, (tag, name: string | undefined, attributes: string) => {
+    if (!name) return tag
+    const tagName = name.toLowerCase()
+    const tableStyle = fitTables ? responsiveTableStyles.get(tagName) : undefined
+    const style = tagName === 'img' ? responsiveImageStyle : tableStyle
+    if (!style) return tag
+
+    let hasInlineStyle = false
+    const fittedAttributes = attributes.replace(inlineStyleAttribute, (attribute, key, doubleQuoted, singleQuoted, unquoted) => {
+      if (!key) return attribute
+      hasInlineStyle = true
+      const quote = singleQuoted === undefined ? '"' : "'"
+      const existing = (doubleQuoted ?? singleQuoted ?? unquoted).trim()
+      const separator = existing && !existing.endsWith(';') ? ';' : ''
+      return key + quote + existing + separator + style + quote
+    })
+
+    if (hasInlineStyle) return '<' + name + fittedAttributes + '>'
+    return '<' + name + ' style="' + style + '"' + attributes + '>'
+  })
+}
 
 function mergeStyle(existing: string, additions: string[]): string {
   const declarations = existing.split(';').map((declaration) => declaration.trim()).filter(Boolean)

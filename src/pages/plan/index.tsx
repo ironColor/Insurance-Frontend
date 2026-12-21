@@ -1,5 +1,5 @@
 import { Button, ScrollView, Text, View } from '@tarojs/components'
-import Taro from '@tarojs/taro'
+import Taro, { useDidShow } from '@tarojs/taro'
 import { useEffect, useMemo, useState } from 'react'
 import RichText from '../../components/rich-text'
 
@@ -20,7 +20,8 @@ import {
 import { fetchDictionary } from '../../services/api'
 import { useProductConfig } from '../../hooks/use-product'
 import { openProductDocument } from '../../services/product-document'
-import { buildProductUrl } from '../../services/product-entry'
+import { buildProductUrl, getInsureLoginUrl } from '../../services/product-entry'
+import { hasAuthSession } from '../../services/session'
 import ProductDocuments from '../../components/product-documents'
 import { fitPlanDetailHtml } from './detail-html'
 
@@ -46,9 +47,15 @@ function PlanContent({ productConfig, shareUser }: { productConfig: ProductConfi
   const [insureConfirmVisible, setInsureConfirmVisible] = useState(false)
   const [activeNotice, setActiveNotice] = useState<ProductDocument | null>(null)
   const [agreementTypeLabels, setAgreementTypeLabels] = useState<ReadonlyMap<string, string>>()
+  const [signedIn, setSignedIn] = useState(hasAuthSession)
   const totalPremium = useMemo(() => calculatePremium(productConfig, selections), [productConfig, selections])
   const productDocuments = productConfig.intro.documents ?? []
+  useDidShow(() => setSignedIn(hasAuthSession()))
   useEffect(() => {
+    if (!signedIn) {
+      setAgreementTypeLabels(undefined)
+      return
+    }
     let active = true
     void fetchDictionary('pro_agreement_type').then(rows => {
       if (active) setAgreementTypeLabels(new Map(rows.map(row => [row.dictValue, row.dictLabel])))
@@ -56,9 +63,9 @@ function PlanContent({ productConfig, shareUser }: { productConfig: ProductConfi
       // 字典不可用时仍按标题匹配客户告知书。
     })
     return () => { active = false }
-  }, [])
+  }, [signedIn])
   const noticeAgreement = (['客户告知书', '投保须知'] as const)
-    .map((type) => productConfig.intro.agreements.find((item) => (item.title.includes(type.replace('书', '')) || agreementTypeLabels?.get(item.agreementType ?? '') === type) && (item.content.length > 0 || Boolean(item.url))))
+    .map((type) => productConfig.intro.agreements.find((item) => (item.title.includes(type.replace('书', '')) || (item.agreementTypeLabel || agreementTypeLabels?.get(item.agreementType ?? '')) === type) && (item.content.length > 0 || Boolean(item.url))))
     .find(Boolean)
   const choosePlan = (product: ProductItem, planId: string) => {
     setSelections((current) => ({
@@ -83,12 +90,16 @@ function PlanContent({ productConfig, shareUser }: { productConfig: ProductConfi
 
   const confirmInsuring = () => {
     setInsureConfirmVisible(false)
-    const savedDraft = Taro.getStorageSync<InsuranceDraft>(INSURANCE_DRAFT_KEY)
+    const isAuthenticated = hasAuthSession()
+    const savedDraft = isAuthenticated ? Taro.getStorageSync<InsuranceDraft>(INSURANCE_DRAFT_KEY) : undefined
     const validSavedValues = savedDraft?.formValues && typeof savedDraft.formValues === 'object' && !Array.isArray(savedDraft.formValues) && Object.values(savedDraft.formValues).every((value) => typeof value === 'string')
     const samePlans = validSavedValues && savedDraft?.productId === productConfig.id && productConfig.products.every((product) => savedDraft.selectedPlans?.[product.id] === selections[product.id])
     const draft: InsuranceDraft = { productId: productConfig.id, productConfig, shareUser, selectedPlans: selections, totalPremium, formValues: samePlans ? savedDraft.formValues || {} : {} }
     Taro.setStorageSync(INSURANCE_DRAFT_KEY, draft)
-    Taro.navigateTo({ url: buildProductUrl('/pages/insure/index', productConfig.id, shareUser) })
+    const url = isAuthenticated
+      ? buildProductUrl('/pages/insure/index', productConfig.id, shareUser)
+      : getInsureLoginUrl({ productId: productConfig.id, shareUser })
+    void Taro.navigateTo({ url })
   }
 
   const openCustomerNotice = (notice: ProductDocument) => {
@@ -140,13 +151,13 @@ function PlanContent({ productConfig, shareUser }: { productConfig: ProductConfi
                   </View>
                 </View>
               ) : (
-                <View className='unselected-tip'>已取消选择，本险种不计入合计保费</View>
+                <View className='unselected-tip'>未选择本险种，不计入合计保费</View>
               )}
             </View>
           )
         })}
 
-        {productDocuments.length > 0 && <ProductDocuments documents={productDocuments} />}
+        {productDocuments.length > 0 && <ProductDocuments documents={productDocuments} typeLabels={agreementTypeLabels} />}
 
         {productConfig.servicePhone && <View className='service-line'>
           <Text>保险顾问服务热线：</Text>

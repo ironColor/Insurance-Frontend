@@ -117,11 +117,13 @@ function documents(value: unknown, label: string): ProductDocument[] {
       return declarations.length ? ` style=${quote}${declarations.join('; ')}${quote}` : ''
     }) : content
     const title = text(item.name)
+    const agreementTypeLabel = text(item.agreementTypeLabel).trim()
     const links = contentType === 'link' && String(item.classify) === '3' ? productFileLinks(item.linkList, title) : []
     return {
       id: identity(item, 'docId', label, ids),
       title,
       agreementType: text(item.agreementType).trim() || undefined,
+      ...(agreementTypeLabel ? { agreementTypeLabel } : {}),
       content: visibleContent ? [visibleContent] : [],
       contentType,
       fileName: contentType === 'file' ? text(item.fileName) : undefined,
@@ -195,7 +197,7 @@ export function insuredFieldError(field: InsuredField, raw: string): string {
     const weights = [7, 9, 10, 5, 8, 4, 2, 1, 6, 3, 7, 9, 10, 5, 8, 4, 2]
     const sum = weights.reduce((total, weight, index) => total + Number(value[index]) * weight, 0)
     const checkDigit = '10X98765432'[sum % 11]
-    if (value[17].toUpperCase() !== checkDigit) return '身份证号码最后一位校验码不正确'
+    if (value[17].toUpperCase() !== checkDigit) return '填写的身份证号码不正确，请仔细核对后重新输入'
   }
   if (type === '手机' && !/^1\d{10}$/.test(value)) return '请输入11位手机号'
   if (type === '邮箱' && !isEmailAddress(value)) return '请输入正确的邮箱地址'
@@ -408,7 +410,7 @@ function isReadRule(value: unknown): boolean {
 
 function isDocument(value: unknown): boolean {
   if (!record(value) || typeof value.id !== 'string' || !value.id || typeof value.title !== 'string') return false
-  return optionalString(value.agreementType) && strings(value.content) && ['text', 'link', 'file'].includes(text(value.contentType))
+  return optionalString(value.agreementType) && optionalString(value.agreementTypeLabel) && strings(value.content) && ['text', 'link', 'file'].includes(text(value.contentType))
     && optionalString(value.url) && optionalBoolean(value.important) && (value.readRule === undefined || isReadRule(value.readRule))
     && (value.links === undefined || (Array.isArray(value.links)
       && value.links.every((link) => record(link) && typeof link.title === 'string' && typeof link.url === 'string')))

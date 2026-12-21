@@ -40,11 +40,6 @@
   line-height: 1.35;
 }
 
-.section-more {
-  color: #9aa5b3;
-  font-size: 21px;
-}
-
 .product-list {
   display: flex;
   flex-direction: column;
@@ -98,20 +93,6 @@
   font-size: 21px;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-.insure-button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 120px;
-  height: 52px;
-  margin-left: 14px;
-  padding: 0 20px;
-  border-radius: 30px;
-  color: #ffffff;
-  background: linear-gradient(90deg, #38b0f8, #2e92c4);
-  font-size: 21px;
 }
 
 .partner-heading {
@@ -186,10 +167,7 @@
 .section-heading { align-items: flex-end; padding: 46px 4px 22px; }
 .section-kicker { display: block; margin-bottom: 6px; color: #23719f; font-size: 22px; font-weight: 700; letter-spacing: 3px; }
 .section-title { color: #142e4d; font-size: 34px; }
-.section-more { padding-bottom: 6px; color: #3676b5; }
 .product-list { gap: 18px; }
-.home-products-more { align-self: center; margin: 0; padding: 12px 24px; border-radius: 24px; background: #eaf8ff; color: #3676b5; font-size: 23px; line-height: 1.5; }
-.home-products-more::after { border: 0; }
 .product-card { min-height: 164px; margin-bottom: 0; padding: 23px; border-color: #e7f1f6; border-radius: 25px; box-shadow: 0 10px 28px rgba(32, 72, 112, .045); }
 .product-icon { width: 103px; height: 103px; border-radius: 25px; font-size: 52px; }
 .product-icon-0 { color: #2e92c4; background: #e9f7ff; }
@@ -199,7 +177,6 @@
 .product-tag { align-self: flex-start; padding: 4px 10px; border-radius: 7px; color: #2272be; background: #eaf8ff; font-size: 20px; font-weight: 600; }
 .product-name { margin-top: 7px; color: #173250; }
 .product-description { margin-top: 5px; color: #7890a4; font-size: 22px; }
-.insure-button { min-width: 0; height: auto; margin-left: 8px; padding: 12px 13px; flex: 0 0 auto; border-radius: 24px; background: #23719f; font-size: 19px; font-weight: 600; }
 .home-empty-card { display: flex; justify-content: center; min-height: 150px; padding: 26px; border: 1px dashed #b9d4e3; border-radius: 24px; background: #fff; flex-direction: column; text-align: center; }
 .home-empty-title { color: #385979; font-size: 26px; font-weight: 600; }
 .home-empty-copy { margin-top: 9px; color: #91a5b6; font-size: 21px; }

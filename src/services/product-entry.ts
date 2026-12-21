@@ -1,7 +1,5 @@
 import Taro from '@tarojs/taro'
 
-import { hasAuthSession } from './session'
-
 const ENTRY_STORAGE_KEY = 'insurance-pending-product-entry'
 const PRODUCT_PAGES = new Set(['/pages/index/index', '/pages/plan/index', '/pages/insure/index', '/pages/order-confirm/index', '/pages/payment/index'])
 const EXTERNAL_ENTRY_SCENES = new Set([1007, 1008, 1011, 1012, 1013, 1036, 1044, 1047, 1048, 1049])
@@ -105,6 +103,29 @@ export function getLoginDestination(): string {
   return entry ? getProductEntryUrl(entry) : '/pages/home/index'
 }
 
+export function getInsureLoginUrl(entry: Omit<ProductEntry, 'path'>): string {
+  const params = [
+    ['targetProductId', entry.productId],
+    ['targetScene', entry.scene],
+    ['targetShareUser', entry.shareUser]
+  ]
+  const query = params.flatMap(([key, value]) => value ? [`&${key}=${encodeURIComponent(value)}`] : []).join('')
+  return `/pages/login/index?afterLogin=insure${query}`
+}
+
+export function getLoginActionUrl(params: EntryQuery): string | undefined {
+  if (params.afterLogin === 'orders') return '/pages/orders/index'
+  if (params.afterLogin === 'mine') return '/pages/mine/index'
+  if (params.afterLogin !== 'insure') return undefined
+
+  const entry = productEntryFromQuery({
+    productId: params.targetProductId,
+    scene: params.targetScene,
+    shareUser: params.targetShareUser
+  }, '/pages/insure/index')
+  return entry ? getProductEntryUrl(entry) : '/pages/home/index'
+}
+
 /** App 的 scene 是数字启动来源；产品 scene 只从 query.scene 读取。 */
 export function captureProductLaunch(options: { query?: EntryQuery; path?: string; scene?: number }, coldLaunch: boolean): boolean {
   const entry = productEntryFromQuery(options.query, options.path)
@@ -118,8 +139,5 @@ export function captureProductLaunch(options: { query?: EntryQuery; path?: strin
 export function openPendingProductEntry(): void {
   const entry = getPendingProductEntry()
   if (!entry) return
-  const pages = Taro.getCurrentPages()
-  const currentPath = pages[pages.length - 1]?.route
-  if (!hasAuthSession() && currentPath === 'pages/login/index') return
-  void Taro.reLaunch({ url: hasAuthSession() ? getProductEntryUrl(entry) : '/pages/login/index' })
+  void Taro.reLaunch({ url: getProductEntryUrl({ ...entry, path: '/pages/index/index' }) })
 }

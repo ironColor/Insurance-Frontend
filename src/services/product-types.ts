@@ -60,6 +60,7 @@ export type ProductDocument = {
   id: string
   title: string
   agreementType?: string
+  agreementTypeLabel?: string
   /** 保留服务端 HTML，不拆分标签。 */
   content: string[]
   contentType: 'text' | 'link' | 'file'

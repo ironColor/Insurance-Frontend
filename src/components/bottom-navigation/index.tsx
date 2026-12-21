@@ -1,6 +1,8 @@
 import { Text, View } from '@tarojs/components'
 import Taro from '@tarojs/taro'
 
+import { hasAuthSession } from '../../services/session'
+
 import './index.css'
 
 type BottomNavigationProps = {
@@ -10,6 +12,11 @@ type BottomNavigationProps = {
 export default function BottomNavigation({ active }: BottomNavigationProps) {
   const changePage = (target: BottomNavigationProps['active']) => {
     if (target === active) return
+
+    if (target === 'mine' && !hasAuthSession()) {
+      void Taro.navigateTo({ url: '/pages/login/index?afterLogin=mine' })
+      return
+    }
 
     Taro.redirectTo({
       url: target === 'home' ? '/pages/home/index' : '/pages/mine/index'

@@ -1,17 +1,16 @@
 import { Button, ScrollView, Text, View } from '@tarojs/components'
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import RichText from '../rich-text'
 
-import { fetchDictionary } from '../../services/api'
 import { getDocumentImageUrl, getDocumentPdfUrl, openProductDocument } from '../../services/product-document'
 import type { ProductDocument } from '../../services/product-types'
+import { fitRichTextHtml } from '../../services/rich-text-html'
 import ProductFilePreview from './file-preview'
 
 import './index.css'
 
-export default function ProductDocuments({ documents }: { documents: ProductDocument[] }) {
+export default function ProductDocuments({ documents, typeLabels }: { documents: ProductDocument[]; typeLabels?: ReadonlyMap<string, string> }) {
   const [selectedType, setSelectedType] = useState(documents[0]?.agreementType || '')
-  const [typeLabels, setTypeLabels] = useState<ReadonlyMap<string, string>>()
   const [previewDocument, setPreviewDocument] = useState<ProductDocument | null>(null)
   const [openingLinkId, setOpeningLinkId] = useState<string | null>(null)
   const openingLink = useRef(false)
@@ -22,21 +21,9 @@ export default function ProductDocuments({ documents }: { documents: ProductDocu
     if (group) group.push(document)
     else groupsByType.set(type, [document])
   }
-  const types = [...groupsByType.keys()]
-  const hasDocumentTypes = types.some(Boolean)
-
-  useEffect(() => {
-    if (!hasDocumentTypes) return
-    let active = true
-    void fetchDictionary('pro_agreement_type').then(rows => {
-      if (active) setTypeLabels(new Map(rows.map(row => [row.dictValue, row.dictLabel])))
-    }).catch(() => {
-      // 字典暂不可用时仍可查看正文或打开文件。
-    })
-    return () => { active = false }
-  }, [hasDocumentTypes])
-
-  const activeType = groupsByType.has(selectedType) ? selectedType : types[0]
+  const groups = [...groupsByType]
+  const activeType = groupsByType.has(selectedType) ? selectedType : groups[0]?.[0]
+  if (activeType === undefined) return null
   const selected = groupsByType.get(activeType)
   if (!selected) return null
 
@@ -63,10 +50,11 @@ export default function ProductDocuments({ documents }: { documents: ProductDocu
     <>
       <View className='product-documents'>
         <View className='product-document-tabs-sticky'>
-          <ScrollView className='product-document-tabs' scrollX scrollIntoView={`product-document-tab-${types.indexOf(activeType)}`} scrollWithAnimation>
+          <ScrollView className='product-document-tabs' scrollX scrollIntoView={`product-document-tab-${groups.findIndex(([type]) => type === activeType)}`} scrollWithAnimation>
             <View className='product-document-tabs-track'>
-              {types.map((type, index) => {
-                const label = typeLabels?.get(type) || '产品文件'
+              {groups.map(([type, group], index) => {
+                const label = group.find(document => document.agreementTypeLabel)?.agreementTypeLabel
+                  || typeLabels?.get(type) || group.find(document => document.title)?.title || '产品文件'
                 return (
                   <Button
                     id={`product-document-tab-${index}`}
@@ -91,7 +79,7 @@ export default function ProductDocuments({ documents }: { documents: ProductDocu
                   <>
                     {selected.length > 1 && document.title && <Text className='product-document-title'>{document.title}</Text>}
                     {document.content.length
-                      ? document.content.map((content, index) => <RichText key={index} className='product-document-text' nodes={content} />)
+                      ? document.content.map((content, index) => <RichText key={index} className='product-document-text' nodes={fitRichTextHtml(content)} />)
                       : <Text className='product-document-empty'>暂无内容</Text>}
                   </>
                 ) : (

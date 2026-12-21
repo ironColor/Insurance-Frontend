@@ -7,7 +7,7 @@ import loginLogo from '../../assets/images/square-insurance-logo.jpg'
 import { loginWithWechat } from '../../services/auth'
 import { defaultProductAgreements } from '../../services/default-product-agreements'
 import { cachePhone, clearUserProfile, fetchUserProfile } from '../../services/profile'
-import { getLoginDestination } from '../../services/product-entry'
+import { getLoginActionUrl, getLoginDestination } from '../../services/product-entry'
 import { hasAuthSession } from '../../services/session'
 import type { ProductDocument } from '../../services/product-types'
 
@@ -21,15 +21,18 @@ export default function LoginPage() {
   const loginPending = useRef(false)
   const pageActive = useRef(true)
   const loginSequence = useRef(0)
-  const { returnToPayment } = useRouter().params
+  const params = useRouter().params
+  const actionUrl = getLoginActionUrl(params)
 
   const finishLogin = () => {
     // 仅返回页面栈内的确认订单页或支付页，页面重新显示时查询最新订单。
-    const returnRoute = returnToPayment === '1' ? Taro.getCurrentPages().slice(-2, -1)[0]?.route : undefined
+    const returnRoute = params.returnToPayment === '1' ? Taro.getCurrentPages().slice(-2, -1)[0]?.route : undefined
     if (returnRoute === 'pages/payment/index' || returnRoute === 'pages/order-confirm/index') {
       void Taro.navigateBack()
+    } else if (actionUrl && actionUrl !== '/pages/mine/index') {
+      void Taro.redirectTo({ url: actionUrl })
     } else {
-      void Taro.reLaunch({ url: getLoginDestination() })
+      void Taro.reLaunch({ url: actionUrl || getLoginDestination() })
     }
   }
 
@@ -58,7 +61,7 @@ export default function LoginPage() {
     if (Taro.getCurrentPages().length > 1) {
       void Taro.navigateBack()
     } else {
-      void Taro.exitMiniProgram()
+      void Taro.reLaunch({ url: '/pages/home/index' })
     }
   }
 
@@ -82,6 +85,7 @@ export default function LoginPage() {
         title: cancelled ? '已取消手机号授权' : '手机号授权失败，请重试',
         icon: 'none'
       })
+      if (cancelled) goBack()
       return
     }
 

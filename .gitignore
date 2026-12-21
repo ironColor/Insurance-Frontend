@@ -16,3 +16,4 @@ project.private.config.json
 !tests/card-field.test.ts
 !tests/plan-document.test.ts
 !tests/product-document.test.ts
+!tests/guest-entry.test.ts

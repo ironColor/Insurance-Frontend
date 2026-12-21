@@ -25,7 +25,7 @@ export default function MinePage() {
     setProfile(getUserProfile())
     if (hasAuthSession() && hasProfileUserId()) {
       void fetchUserProfile().then(setProfile).catch((error) => {
-        if (!hasAuthSession()) Taro.reLaunch({ url: '/pages/login/index' })
+        if (!hasAuthSession()) Taro.redirectTo({ url: '/pages/login/index?afterLogin=mine' })
         else Taro.showToast({ title: error instanceof Error ? error.message : '个人信息加载失败', icon: 'none' })
       })
     }
@@ -33,7 +33,7 @@ export default function MinePage() {
 
   useEffect(() => {
     if (!hasAuthSession()) {
-      Taro.reLaunch({ url: '/pages/login/index' })
+      Taro.redirectTo({ url: '/pages/login/index?afterLogin=mine' })
     }
   }, [])
 
@@ -57,7 +57,7 @@ export default function MinePage() {
     clearUserProfile()
     Taro.removeStorageSync(INSURANCE_DRAFT_KEY)
     Taro.removeStorageSync(INSURANCE_ORDERS_KEY)
-    Taro.reLaunch({ url: '/pages/login/index' })
+    Taro.reLaunch({ url: '/pages/home/index' })
   }
 
   const openAvatar = () => {
