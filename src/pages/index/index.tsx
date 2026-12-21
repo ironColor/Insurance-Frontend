@@ -167,7 +167,7 @@ export default function ProductIntroPage() {
           </View>
         </View>
         <Button className={`start-button ${agreementAccepted ? 'start-button-enabled' : ''}`} disabled={!agreementAccepted} onClick={startInsuring}>开始投保</Button>
-        <Text className='company-slogan'>诚安达保险销售服务股份有限公司为您的孩子提供安心保障</Text>
+        <Text className='company-slogan'>诚安达保险销售服务股份有限公司为您提供安心保障</Text>
       </View>
 
       {activeAgreement && (
