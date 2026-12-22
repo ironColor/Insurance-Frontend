@@ -2,6 +2,7 @@ import { Button, Image, Text, View } from '@tarojs/components'
 import Taro from '@tarojs/taro'
 import { useRef, useState } from 'react'
 
+import defaultAvatar from '../../assets/images/default-avatar.jpg'
 import { getUserProfile, saveUserProfile, uploadUserAvatar } from '../../services/profile'
 import { chooseCompressedAvatar, getErrorDetail, SelectedAvatar, validateAvatar } from '../../services/avatar'
 
@@ -61,7 +62,7 @@ export default function AvatarPage() {
     <View className='avatar-page'>
       <Text className='avatar-heading'>修改头像</Text>
       <Text className='avatar-hint'>点击拍照或从相册选择新头像</Text>
-      <View className='avatar-preview'>{avatarUrl ? <Image src={avatarUrl} mode='aspectFill' /> : <Text>用</Text>}</View>
+      <View className='avatar-preview'><Image src={avatarUrl || defaultAvatar} mode='aspectFill' /></View>
       <View className='avatar-options'>
         <Button className='avatar-option ui-secondary-button' hoverClass='ui-button-hover' disabled={saving} onClick={() => choose('camera')}>拍照</Button>
         <Button className='avatar-option ui-secondary-button' hoverClass='ui-button-hover' disabled={saving} onClick={() => choose('album')}>从相册选择</Button>

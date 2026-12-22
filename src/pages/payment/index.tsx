@@ -1,5 +1,5 @@
 import { Button, Text, View } from '@tarojs/components'
-import Taro, { useDidShow, useRouter } from '@tarojs/taro'
+import Taro, { useDidHide, useDidShow, useRouter } from '@tarojs/taro'
 import { useRef, useState } from 'react'
 import { LoginRequiredError } from '../../services/api'
 import { getAuthSession } from '../../services/session'
@@ -13,7 +13,8 @@ import './index.css'
 
 type Source = { kind: 'draft'; draft: InsuranceDraft; version: string } | { kind: 'order'; order: ServerOrder }
 type Ready = { kind: 'ready'; source: Source; channels: PayChannel[]; amount: number; current: () => boolean }
-type Notice = { kind: 'notice'; title: string; text: string; action: 'reload' | 'orders' | 'detail' | 'back' | 'login'; orderNo?: string }
+type Notice = { kind: 'notice'; title: string; text: string; action: 'reload' | 'orders' | 'detail' | 'back' | 'login' | 'result'; orderNo?: string }
+type PendingResult = { url: string; isCurrent: () => boolean }
 type Screen = { kind: 'loading' } | Ready | Notice
 
 const loginRequired: Notice = {
@@ -26,6 +27,9 @@ export default function PaymentPage() {
   const sequence = useRef(0)
   const lock = useRef(false)
   const openingLogin = useRef(false)
+  const pageVisible = useRef(false)
+  const openingResult = useRef(false)
+  const pendingResult = useRef<PendingResult | null>(null)
   const owner = useRef<string>()
   const [screen, setScreen] = useState<Screen>({ kind: 'loading' })
   const [payingId, setPayingId] = useState<string | null>(null)
@@ -81,10 +85,36 @@ export default function PaymentPage() {
       else show({ kind: 'notice', title: '暂时无法加载支付信息', text: message(error), action: 'reload' })
     }
   }
-  useDidShow(() => { openingLogin.current = false; if (!lock.current) void load() })
+  const openResult = async () => {
+    const result = pendingResult.current
+    if (!result || !pageVisible.current || openingResult.current) return
+    if (!result.isCurrent()) {
+      pendingResult.current = null
+      void load()
+      return
+    }
+
+    openingResult.current = true
+    try {
+      await Taro.redirectTo({ url: result.url })
+      pendingResult.current = null
+    } catch {
+      // 返回前台或点击查看结果时可重新打开同一笔订单的结果页。
+    } finally {
+      openingResult.current = false
+    }
+  }
+
+  useDidShow(() => {
+    pageVisible.current = true
+    openingLogin.current = false
+    if (pendingResult.current) void openResult()
+    else if (!lock.current) void load()
+  })
+  useDidHide(() => { pageVisible.current = false })
 
   const pay = async (ready: Ready, channelId: string) => {
-    if (lock.current) return
+    if (lock.current || pendingResult.current) return
     if (!getAuthSession() || !ready.current()) { void load(); return }
     const pageActive = lifecycle.capturePage()
     const ticket = sequence.current
@@ -130,7 +160,14 @@ export default function PaymentPage() {
       if (request.orderNo && result.orderNo !== request.orderNo) throw new Error('预支付返回的订单号不一致，已停止支付')
       knownNo = result.orderNo || knownNo
       const outcome = await invokePayment(result)
-      if (isActive()) await Taro.redirectTo({ url: `/pages/pay-result/index?orderNo=${encodeURIComponent(result.orderNo!)}&outcome=${outcome}` })
+      // 收银台返回时使用已提交的订单号，支付前的草稿校验到此已结束。
+      if (!currentPage() || !alive()) return
+      pendingResult.current = {
+        url: `/pages/pay-result/index?orderNo=${encodeURIComponent(result.orderNo!)}&outcome=${outcome}`,
+        isCurrent: () => currentPage() && alive()
+      }
+      setScreen({ kind: 'notice', title: '查看支付结果', text: '订单支付状态以查询结果为准。', action: 'result' })
+      await openResult()
     } catch (error) {
       if (error instanceof LoginRequiredError) {
 
@@ -163,6 +200,7 @@ export default function PaymentPage() {
       })
       return
     }
+    if (notice.action === 'result') { void openResult(); return }
     if (notice.action === 'reload') { void load(); return }
     if (notice.action === 'back') { void Taro.navigateBack(); return }
     void Taro.redirectTo({ url: notice.action === 'detail' && notice.orderNo ? `/pages/order-detail/index?orderNo=${encodeURIComponent(notice.orderNo)}` : '/pages/orders/index' })
@@ -175,7 +213,7 @@ export default function PaymentPage() {
   if (screen.kind === 'notice') return <View className='payment-page'><View className='payment-state'>
     <Text className='payment-state-mark'>!</Text><Text className='payment-state-title'>{screen.title}</Text>
     <Text className='payment-state-copy'>{screen.text}</Text>
-    <Button className='payment-state-action' hoverClass='payment-hover' disabled={busy} onClick={() => recover(screen)}>{{ reload: '重新加载', orders: '查看我的订单', detail: '查看订单详情', back: '返回核对', login: '去登录' }[screen.action]}</Button>
+    <Button className='payment-state-action' hoverClass='payment-hover' disabled={busy} onClick={() => recover(screen)}>{{ reload: '重新加载', orders: '查看我的订单', detail: '查看订单详情', back: '返回核对', login: '去登录', result: '查看支付结果' }[screen.action]}</Button>
 
   </View></View>
 

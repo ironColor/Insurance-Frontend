@@ -2,6 +2,7 @@ import { Button, Image, Text, View } from '@tarojs/components'
 import Taro, { useDidShow } from '@tarojs/taro'
 import { useEffect, useState } from 'react'
 
+import defaultAvatar from '../../assets/images/default-avatar.jpg'
 import BottomNavigation from '../../components/bottom-navigation'
 import { getHeaderLayout } from '../../components/location-header'
 import ServiceShortcuts from '../../components/service-shortcuts'
@@ -76,7 +77,7 @@ export default function MinePage() {
       >
         <View className='mine-identity'>
           <View className='profile-avatar'>
-            {profile.avatarUrl ? <Image className='profile-avatar-image' src={profile.avatarUrl} mode='aspectFill' /> : <Text>用</Text>}
+            <Image className='profile-avatar-image' src={profile.avatarUrl || defaultAvatar} mode='aspectFill' />
           </View>
           <View className='profile-copy'>
             <Text className='profile-phone'>{profile.nickname || '我的账户'}</Text>

@@ -1,4 +1,5 @@
 import { Button, ScrollView, Text, View } from '@tarojs/components'
+import Taro from '@tarojs/taro'
 import { useRef, useState } from 'react'
 import RichText from '../rich-text'
 
@@ -9,11 +10,14 @@ import ProductFilePreview from './file-preview'
 
 import './index.css'
 
+type HorizontalBounds = Pick<Taro.NodesRef.BoundingClientRectCallbackResult, 'left' | 'right'>
+
 export default function ProductDocuments({ documents, typeLabels }: { documents: ProductDocument[]; typeLabels?: ReadonlyMap<string, string> }) {
   const [selectedType, setSelectedType] = useState(documents[0]?.agreementType || '')
   const [previewDocument, setPreviewDocument] = useState<ProductDocument | null>(null)
   const [openingLinkId, setOpeningLinkId] = useState<string | null>(null)
   const openingLink = useRef(false)
+  const tabSelection = useRef(0)
   const groupsByType = new Map<string, ProductDocument[]>()
   for (const document of documents) {
     const type = document.agreementType || ''
@@ -26,6 +30,35 @@ export default function ProductDocuments({ documents, typeLabels }: { documents:
   if (activeType === undefined) return null
   const selected = groupsByType.get(activeType)
   if (!selected) return null
+
+  const selectTab = (type: string, tabId: string) => {
+    setSelectedType(type)
+    const selection = ++tabSelection.current
+    Taro.nextTick(() => {
+      if (selection !== tabSelection.current) return
+
+      const query = Taro.createSelectorQuery()
+      const tabs = query.select('#product-document-tabs')
+      tabs.fields({ rect: true, scrollOffset: true })
+      tabs.node()
+      query.select(`#${tabId}`).boundingClientRect()
+      query.exec((results) => {
+        if (selection !== tabSelection.current) return
+
+        const viewport = results[0] as (HorizontalBounds & { scrollLeft: number }) | null
+        const scrollView = results[1]?.node as Taro.ScrollViewContext | undefined
+        const tab = results[2] as HorizontalBounds | null
+        if (!viewport || !tab || !scrollView?.scrollTo) return
+
+        const { scrollLeft } = viewport
+        if (tab.left < viewport.left) {
+          scrollView.scrollTo({ left: Math.max(0, Math.floor(scrollLeft + tab.left - viewport.left)), animated: false })
+        } else if (tab.right > viewport.right) {
+          scrollView.scrollTo({ left: Math.ceil(scrollLeft + tab.right - viewport.right), animated: false })
+        }
+      })
+    })
+  }
 
   const openDocument = async (document: ProductDocument) => {
     if (openingLink.current) return
@@ -50,18 +83,19 @@ export default function ProductDocuments({ documents, typeLabels }: { documents:
     <>
       <View className='product-documents'>
         <View className='product-document-tabs-sticky'>
-          <ScrollView className='product-document-tabs' scrollX scrollIntoView={`product-document-tab-${groups.findIndex(([type]) => type === activeType)}`} scrollWithAnimation>
+          <ScrollView id='product-document-tabs' className='product-document-tabs' scrollX enhanced>
             <View className='product-document-tabs-track'>
               {groups.map(([type, group], index) => {
+                const tabId = `product-document-tab-${index}`
                 const label = group.find(document => document.agreementTypeLabel)?.agreementTypeLabel
                   || typeLabels?.get(type) || group.find(document => document.title)?.title || '产品文件'
                 return (
                   <Button
-                    id={`product-document-tab-${index}`}
+                    id={tabId}
                     key={type}
                     className={`product-document-tab${type === activeType ? ' product-document-tab-active' : ''}`}
                     ariaLabel={label}
-                    onClick={() => setSelectedType(type)}
+                    onClick={() => selectTab(type, tabId)}
                   >{label}</Button>
                 )
               })}

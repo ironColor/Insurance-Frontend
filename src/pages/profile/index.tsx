@@ -2,6 +2,7 @@ import { Button, Image, Input, Picker, Text, View } from '@tarojs/components'
 import Taro, { useDidShow } from '@tarojs/taro'
 import { useState } from 'react'
 
+import defaultAvatar from '../../assets/images/default-avatar.jpg'
 import { fetchUserProfile, getUserProfile, hasProfileUserId, saveUserProfile, UserProfile } from '../../services/profile'
 import { getAuthSession, hasAuthSession } from '../../services/session'
 
@@ -55,7 +56,7 @@ export default function ProfilePage() {
       <View className='profile-card'>
         <View className='profile-avatar-row' onClick={() => canEdit && Taro.navigateTo({ url: '/pages/avatar/index' })}>
           <View className='profile-avatar-preview'>
-            {profile.avatarUrl ? <Image src={profile.avatarUrl} mode='aspectFill' /> : <Text>用</Text>}
+            <Image src={profile.avatarUrl || defaultAvatar} mode='aspectFill' />
           </View>
           <View className='profile-avatar-copy'><Text className='profile-display-name'>{profile.nickname || '未设置昵称'}</Text><Text className='profile-avatar-hint'>{canEdit ? '轻触更换头像  ›' : '头像暂无法修改'}</Text></View>
         </View>
