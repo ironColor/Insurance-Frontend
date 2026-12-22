@@ -127,7 +127,7 @@ export default function HomePage() {
 
         <View className='product-list'>
           {products.map((product, index) => (
-            <View className='product-card' key={String(product.productId)}>
+            <View className='product-card' key={product.productId} hoverClass='ui-button-hover' onClick={() => openProduct(product.productId)}>
               {product.logoUrl ? <Image className='product-icon' src={product.logoUrl} mode='aspectFill' />
                 : <View className={`product-icon product-icon-${index % 3}`}><Text>✦</Text></View>}
               <View className='product-info'>
