@@ -167,7 +167,7 @@ function PlanContent({ productConfig, shareUser }: { productConfig: ProductConfi
 
       <View className='plan-action-bar'>
         <View className='premium-area'>
-          <View className='premium-amount'><Text className='currency'>¥</Text><Text className={`premium-value${totalPremium.toFixed(2).length > 6 ? ' premium-value-long' : ''}`}>{totalPremium.toFixed(2)}</Text></View>
+          <View className='premium-amount'><Text className='currency'>¥</Text><Text className='premium-value'>{totalPremium.toFixed(2)}</Text></View>
           <Text className='premium-detail' onClick={() => setFeeVisible(true)}>查看明细 ›</Text>
         </View>
         <Button className='insure-now-button' onClick={continueInsuring}>立即投保</Button>

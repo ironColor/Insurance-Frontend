@@ -45,7 +45,7 @@
   display: block;
   padding: 24px 0 16px;
   color: #253951;
-  font-size: 40px;
+  font-size: 32px;
   font-weight: 700;
   letter-spacing: 3px;
 }
@@ -182,12 +182,8 @@
 
 .premium-number {
   color: #ed3b35;
-  font-size: 70px;
+  font-size: 44px;
   font-weight: 700;
-}
-
-.premium-number-long {
-  font-size: 50px;
 }
 
 .detail-trigger {

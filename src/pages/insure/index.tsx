@@ -227,7 +227,7 @@ function InsureContent({ productConfig, initialDraft }: { productConfig: Product
         <View className='insure-premium'>
           <View className='insure-premium-amount'>
             <Text className='premium-symbol'>¥</Text>
-            <Text className={`premium-number${premiumText.length > 6 ? ' premium-number-long' : ''}`}>{premiumText}</Text>
+            <Text className='premium-number'>{premiumText}</Text>
           </View>
           <Text className='detail-trigger' onClick={() => setDetailVisible(true)}>查看明细 ›</Text>
         </View>
