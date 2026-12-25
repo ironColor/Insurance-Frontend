@@ -1,13 +1,14 @@
 import { Button, ScrollView, Text, View } from '@tarojs/components'
 import Taro from '@tarojs/taro'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
+import { getCurrentRegion } from '../../services/current-region'
 import { getRegionOptions, getRegionPath, RegionOption } from '../../services/region-data'
 
 import './index.css'
 
 const REGION_STORAGE_KEY = 'insurance-selected-region'
-const DEFAULT_REGION = ['河北省', '保定市', '竞秀区']
+const MAP_KEY = process.env.TARO_APP_TENCENT_MAP_KEY?.trim()
 const REGION_LEVEL_LABELS = ['省份', '城市', '区县']
 
 export type HeaderLayout = {
@@ -22,7 +23,7 @@ const DEFAULT_HEADER_LAYOUT: HeaderLayout = {
   rightPadding: 105
 }
 
-function getInitialRegion(): string[] {
+function getSavedRegion(): string[] {
   const savedRegion = Taro.getStorageSync<string[]>(REGION_STORAGE_KEY)
   if (Array.isArray(savedRegion) && savedRegion.length > 0 && savedRegion.length <= 3 && savedRegion.every((name) => typeof name === 'string')) {
     const savedPath = getRegionPath(savedRegion)
@@ -31,7 +32,7 @@ function getInitialRegion(): string[] {
       return savedRegion
     }
   }
-  return DEFAULT_REGION
+  return []
 }
 
 export function getHeaderLayout(): HeaderLayout {
@@ -59,11 +60,31 @@ export function getHeaderLayout(): HeaderLayout {
 }
 
 export default function LocationHeader() {
-  const [region, setRegion] = useState<string[]>(getInitialRegion)
+  const [region, setRegion] = useState<string[]>([])
+  const [locating, setLocating] = useState(Boolean(MAP_KEY))
+  const selectionStarted = useRef(false)
   const [headerLayout] = useState<HeaderLayout>(getHeaderLayout)
   const [selectorOpen, setSelectorOpen] = useState(false)
   const [draftPath, setDraftPath] = useState<RegionOption[]>([])
   const [activeLevel, setActiveLevel] = useState(0)
+
+  useEffect(() => {
+    let active = true
+    const canApplyLocation = () => active && !selectionStarted.current
+    void getCurrentRegion(MAP_KEY, canApplyLocation).then((locatedRegion) => {
+      if (!canApplyLocation()) return
+      setLocating(false)
+      if (locatedRegion) {
+        setRegion(locatedRegion)
+        return
+      }
+      const savedPath = getRegionPath(getSavedRegion())
+      setDraftPath(savedPath)
+      setActiveLevel(0)
+      setSelectorOpen(true)
+    })
+    return () => { active = false }
+  }, [])
 
   const lastDraftRegion = draftPath[draftPath.length - 1]
   const hasNextLevel = Boolean(lastDraftRegion && draftPath.length < 3 && getRegionOptions(lastDraftRegion.code).length > 0)
@@ -74,7 +95,9 @@ export default function LocationHeader() {
   const canConfirm = Boolean(lastDraftRegion && !hasNextLevel)
 
   const openSelector = () => {
-    const currentPath = getRegionPath(region)
+    selectionStarted.current = true
+    setLocating(false)
+    const currentPath = getRegionPath(region.length ? region : getSavedRegion())
     setDraftPath(currentPath)
     setActiveLevel(Math.min(Math.max(currentPath.length - 1, 0), REGION_LEVEL_LABELS.length - 1))
     setSelectorOpen(true)
@@ -112,7 +135,7 @@ export default function LocationHeader() {
             <View className='location-pin'>
               <View className='location-pin-dot' />
             </View>
-            <View className='location-copy'><Text className='location-label'>当前服务地区</Text><Text className='location-text'>{region.join('')}</Text></View>
+            <View className='location-copy'><Text className='location-label'>当前服务地区</Text><Text className='location-text'>{[...new Set(region)].join('') || (locating ? '正在定位…' : '请选择服务地区')}</Text></View>
             <View className='location-chevron' />
           </View>
         </View>

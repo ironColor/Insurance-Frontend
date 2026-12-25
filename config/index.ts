@@ -62,6 +62,9 @@ const config: UserConfigExport<'vite'> = {
   },
   sourceRoot: 'src',
   outputRoot: 'dist',
+  env: {
+    TARO_APP_TENCENT_MAP_KEY: JSON.stringify(process.env.TARO_APP_TENCENT_MAP_KEY?.trim() || '')
+  },
   framework: 'react',
   compiler: {
     type: 'vite',

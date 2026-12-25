@@ -1,4 +1,8 @@
 export default defineAppConfig({
+  ...(process.env.TARO_APP_TENCENT_MAP_KEY?.trim() ? {
+    requiredPrivateInfos: ['getFuzzyLocation'],
+    permission: { 'scope.userFuzzyLocation': { desc: '用于在首页显示您所在的服务地区' } }
+  } : {}),
   pages: [
     'pages/home/index',
     'pages/login/index',
