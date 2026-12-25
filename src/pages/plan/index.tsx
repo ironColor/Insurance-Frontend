@@ -8,8 +8,6 @@ import {
   createDefaultSelections,
   getSelectedPlan,
   hasRichTextContent,
-  INSURANCE_DRAFT_KEY,
-  InsuranceDraft,
   ProductItem,
   ProductPlan,
   ProductConfig,
@@ -18,6 +16,7 @@ import {
 } from '../../services/product'
 
 import { fetchDictionary } from '../../services/api'
+import { setInsuranceDraft } from '../../services/order-draft'
 import { useProductConfig } from '../../hooks/use-product'
 import { openProductDocument } from '../../services/product-document'
 import { buildProductUrl, getInsureLoginUrl } from '../../services/product-entry'
@@ -91,11 +90,7 @@ function PlanContent({ productConfig, shareUser }: { productConfig: ProductConfi
   const confirmInsuring = () => {
     setInsureConfirmVisible(false)
     const isAuthenticated = hasAuthSession()
-    const savedDraft = isAuthenticated ? Taro.getStorageSync<InsuranceDraft>(INSURANCE_DRAFT_KEY) : undefined
-    const validSavedValues = savedDraft?.formValues && typeof savedDraft.formValues === 'object' && !Array.isArray(savedDraft.formValues) && Object.values(savedDraft.formValues).every((value) => typeof value === 'string')
-    const samePlans = validSavedValues && savedDraft?.productId === productConfig.id && productConfig.products.every((product) => savedDraft.selectedPlans?.[product.id] === selections[product.id])
-    const draft: InsuranceDraft = { productId: productConfig.id, productConfig, shareUser, selectedPlans: selections, totalPremium, formValues: samePlans ? savedDraft.formValues || {} : {} }
-    Taro.setStorageSync(INSURANCE_DRAFT_KEY, draft)
+    setInsuranceDraft({ productId: productConfig.id, productConfig, shareUser, selectedPlans: selections, totalPremium, formValues: {} })
     const url = isAuthenticated
       ? buildProductUrl('/pages/insure/index', productConfig.id, shareUser)
       : getInsureLoginUrl({ productId: productConfig.id, shareUser })

@@ -7,11 +7,11 @@ import { amountYuan, fetchChannels, fetchOrder, fetchOrderById, invokePayment, m
 import type { PayChannel, PayRequest, ServerOrder } from '../../services/order'
 import { useOrderLifecycle } from '../../hooks/use-order-lifecycle'
 import { orderActionBlockReason } from '../../services/order-safety'
-import { draftVersion, newOrderRequest } from '../../services/order-draft'
-import { INSURANCE_DRAFT_KEY, type InsuranceDraft } from '../../services/product'
+import { getInsuranceDraft, newOrderRequest } from '../../services/order-draft'
+import type { InsuranceDraft } from '../../services/product'
 import './index.css'
 
-type Source = { kind: 'draft'; draft: InsuranceDraft; version: string } | { kind: 'order'; order: ServerOrder }
+type Source = { kind: 'draft'; draft: InsuranceDraft } | { kind: 'order'; order: ServerOrder }
 type Ready = { kind: 'ready'; source: Source; channels: PayChannel[]; amount: number; current: () => boolean }
 type Notice = { kind: 'notice'; title: string; text: string; action: 'reload' | 'orders' | 'detail' | 'back' | 'login' | 'result'; orderNo?: string }
 type PendingResult = { url: string; isCurrent: () => boolean }
@@ -59,11 +59,11 @@ export default function PaymentPage() {
       } else {
         const productId = params.productId
         if (!productId) throw new Error('缺少产品信息，请返回重新选择')
-        const draft = Taro.getStorageSync<InsuranceDraft>(INSURANCE_DRAFT_KEY)
+        const draft = getInsuranceDraft()
         if (!draft || draft.productId !== productId) {
           show({ kind: 'notice', title: '投保信息已失效', text: '请返回核对投保信息后再支付。', action: 'back' }); return
         }
-        source = { kind: 'draft', draft, version: draftVersion() }
+        source = { kind: 'draft', draft }
       }
       if (!current()) return
       if (source.kind === 'order') {
@@ -123,7 +123,7 @@ export default function PaymentPage() {
     const { source } = ready
     const isActive = () => {
       if (!ready.current()) return false
-      if (source.kind === 'draft' && draftVersion() !== source.version) throw new Error('投保信息已更新，请重新核对金额后支付')
+      if (source.kind === 'draft' && getInsuranceDraft() !== source.draft) throw new Error('投保信息已更新，请重新核对金额后支付')
       return true
     }
     let dispatched = false

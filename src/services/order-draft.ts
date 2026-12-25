@@ -1,9 +1,20 @@
-import Taro from '@tarojs/taro'
 import { insuredFieldError, insuredFieldValue, calculatePremium, getSelectedPlan, isProductConfigSnapshot } from './product-normalize'
-import { INSURANCE_DRAFT_KEY } from './product'
 import type { InsuranceDraft } from './product-types'
 import type { PayRequest } from './order'
 
+let draft: InsuranceDraft | undefined
+
+export function getInsuranceDraft(): InsuranceDraft | undefined {
+  return draft
+}
+
+export function setInsuranceDraft(nextDraft: InsuranceDraft): void {
+  draft = nextDraft
+}
+
+export function clearInsuranceDraft(): void {
+  draft = undefined
+}
 
 export function newOrderRequest(draft: InsuranceDraft, channel: string): PayRequest {
   const config = draft?.productConfig
@@ -37,6 +48,3 @@ export function newOrderRequest(draft: InsuranceDraft, channel: string): PayRequ
   return { amount: calculatePremium(config, draft.selectedPlans), subject: config.title, productId: config.id, channel, method: '4', ...(draft.shareUser ? { shareUser: draft.shareUser } : {}),
     orderData: JSON.stringify({ productId: config.id, productName: config.title, planGroupList, blockConfigList }) }
 }
-
-
-export function draftVersion(): string { return JSON.stringify(Taro.getStorageSync(INSURANCE_DRAFT_KEY) || null) }

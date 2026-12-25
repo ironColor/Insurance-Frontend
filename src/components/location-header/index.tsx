@@ -1,6 +1,6 @@
 import { Button, ScrollView, Text, View } from '@tarojs/components'
 import Taro from '@tarojs/taro'
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 
 import { getCurrentRegion } from '../../services/current-region'
 import { getRegionOptions, getRegionPath, RegionOption } from '../../services/region-data'
@@ -10,6 +10,10 @@ import './index.css'
 const REGION_STORAGE_KEY = 'insurance-selected-region'
 const MAP_KEY = process.env.TARO_APP_TENCENT_MAP_KEY?.trim()
 const REGION_LEVEL_LABELS = ['省份', '城市', '区县']
+
+function fuzzyLocationPermission(settings: Taro.AuthSetting & { 'scope.userFuzzyLocation'?: boolean }) {
+  return settings['scope.userFuzzyLocation']
+}
 
 export type HeaderLayout = {
   statusBarHeight: number
@@ -62,29 +66,51 @@ export function getHeaderLayout(): HeaderLayout {
 export default function LocationHeader() {
   const [region, setRegion] = useState<string[]>([])
   const [locating, setLocating] = useState(Boolean(MAP_KEY))
-  const selectionStarted = useRef(false)
+  const [permissionDenied, setPermissionDenied] = useState(false)
+  const locationAttempt = useRef(0)
   const [headerLayout] = useState<HeaderLayout>(getHeaderLayout)
   const [selectorOpen, setSelectorOpen] = useState(false)
   const [draftPath, setDraftPath] = useState<RegionOption[]>([])
   const [activeLevel, setActiveLevel] = useState(0)
 
-  useEffect(() => {
-    let active = true
-    const canApplyLocation = () => active && !selectionStarted.current
-    void getCurrentRegion(MAP_KEY, canApplyLocation).then((locatedRegion) => {
+  const locate = useCallback(async (source: 'home' | 'retry' | 'settings') => {
+    const attempt = ++locationAttempt.current
+    const canApplyLocation = () => locationAttempt.current === attempt
+    setLocating(Boolean(MAP_KEY))
+    try {
+      if (source === 'settings') {
+        const { authSetting } = await Taro.openSetting()
+        if (!canApplyLocation() || fuzzyLocationPermission(authSetting) !== true) return
+        setPermissionDenied(false)
+      }
+      const locatedRegion = await getCurrentRegion(MAP_KEY, canApplyLocation)
       if (!canApplyLocation()) return
-      setLocating(false)
       if (locatedRegion) {
         setRegion(locatedRegion)
+        setPermissionDenied(false)
+        setSelectorOpen(false)
         return
       }
-      const savedPath = getRegionPath(getSavedRegion())
-      setDraftPath(savedPath)
-      setActiveLevel(0)
-      setSelectorOpen(true)
-    })
-    return () => { active = false }
+      if (source === 'home') {
+        setDraftPath(getRegionPath(getSavedRegion()))
+        setActiveLevel(0)
+        setSelectorOpen(true)
+      }
+      if (MAP_KEY) {
+        const { authSetting } = await Taro.getSetting()
+        if (canApplyLocation()) setPermissionDenied(fuzzyLocationPermission(authSetting) === false)
+      }
+    } catch {
+      // 读取微信设置失败时，仍可手选地区。
+    } finally {
+      if (canApplyLocation()) setLocating(false)
+    }
   }, [])
+
+  useEffect(() => {
+    void locate('home')
+    return () => { locationAttempt.current++ }
+  }, [locate])
 
   const lastDraftRegion = draftPath[draftPath.length - 1]
   const hasNextLevel = Boolean(lastDraftRegion && draftPath.length < 3 && getRegionOptions(lastDraftRegion.code).length > 0)
@@ -94,9 +120,18 @@ export default function LocationHeader() {
   const selectedCode = draftPath[activeLevel]?.code
   const canConfirm = Boolean(lastDraftRegion && !hasNextLevel)
 
-  const openSelector = () => {
-    selectionStarted.current = true
+  const cancelLocation = () => {
+    locationAttempt.current++
     setLocating(false)
+  }
+
+  const closeSelector = () => {
+    cancelLocation()
+    setSelectorOpen(false)
+  }
+
+  const openSelector = () => {
+    cancelLocation()
     const currentPath = getRegionPath(region.length ? region : getSavedRegion())
     setDraftPath(currentPath)
     setActiveLevel(Math.min(Math.max(currentPath.length - 1, 0), REGION_LEVEL_LABELS.length - 1))
@@ -104,6 +139,7 @@ export default function LocationHeader() {
   }
 
   const selectRegion = (option: RegionOption) => {
+    cancelLocation()
     // 返回上一级后重新选择时，仅在地区变化时清空下级草稿。
     const nextPath = selectedCode === option.code ? draftPath : [...draftPath.slice(0, activeLevel), option]
     setDraftPath(nextPath)
@@ -117,7 +153,7 @@ export default function LocationHeader() {
     const nextRegion = draftPath.map((option) => option.name)
     setRegion(nextRegion)
     Taro.setStorageSync(REGION_STORAGE_KEY, nextRegion)
-    setSelectorOpen(false)
+    closeSelector()
   }
 
   return (
@@ -142,15 +178,21 @@ export default function LocationHeader() {
       </View>
 
       {selectorOpen && (
-        <View className='region-selector-mask' catchMove onClick={() => setSelectorOpen(false)}>
+        <View className='region-selector-mask' catchMove onClick={closeSelector}>
           <View className='region-selector-panel' onClick={(event) => event.stopPropagation()}>
             <View className='region-selector-heading'>
               <View className='region-selector-heading-copy'>
                 <Text className='region-selector-title'>选择服务地区</Text>
                 <Text className='region-selector-description'>依次点选省份、城市和区县</Text>
               </View>
-              <Button className='region-selector-close' onClick={() => setSelectorOpen(false)} ariaLabel='关闭地区选择'>×</Button>
+              <Button className='region-selector-close' onClick={closeSelector} ariaLabel='关闭地区选择'>×</Button>
             </View>
+
+            {MAP_KEY && (
+              <Button className='region-selector-locate' disabled={locating} onClick={() => void locate(permissionDenied ? 'settings' : 'retry')}>
+                {locating ? '正在定位…' : permissionDenied ? '去微信设置开启定位' : '使用当前位置'}
+              </Button>
+            )}
 
             <View className='region-selector-path'>
               {REGION_LEVEL_LABELS.slice(0, visibleLevelCount).map((label, level) => (
@@ -185,7 +227,7 @@ export default function LocationHeader() {
             </ScrollView>
 
             <View className='region-selector-actions'>
-              <Button className='region-selector-action region-selector-cancel' onClick={() => setSelectorOpen(false)}>取消</Button>
+              <Button className='region-selector-action region-selector-cancel' onClick={closeSelector}>取消</Button>
               <Button className='region-selector-action region-selector-confirm' disabled={!canConfirm} onClick={confirmRegion}>确认地区</Button>
             </View>
           </View>

@@ -5,7 +5,6 @@ import type { ProductConfig } from './product-types'
 export type * from './product-types'
 export { hasRichTextContent, insuredFieldType, insuredFieldValue, insuredFieldError, calculatePremium, createDefaultSelections, getSelectedPlan, isProductConfigSnapshot, ProductUnavailableError } from './product-normalize'
 
-export const INSURANCE_DRAFT_KEY = 'insurance-order-draft'
 export const INSURANCE_ORDERS_KEY = 'insurance-orders'
 
 export type ProductConfigPage = 'intro' | 'plan' | 'insure'

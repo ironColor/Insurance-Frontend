@@ -1,11 +1,12 @@
 import { Button, Input, Picker, ScrollView, Text, View } from '@tarojs/components'
-import Taro, { useDidHide, useDidShow } from '@tarojs/taro'
-import { useEffect, useMemo, useState } from 'react'
+import Taro, { useDidHide, useDidShow, useUnload } from '@tarojs/taro'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import RichText from '../../components/rich-text'
 
-import { INSURANCE_DRAFT_KEY, InsuranceDraft, ProductConfig, insuredFieldType, insuredFieldValue, insuredFieldError, calculatePremium, getSelectedPlan } from '../../services/product'
+import { InsuranceDraft, ProductConfig, insuredFieldType, insuredFieldValue, insuredFieldError, calculatePremium, getSelectedPlan } from '../../services/product'
 
 import { useProductConfig } from '../../hooks/use-product'
+import { clearInsuranceDraft, getInsuranceDraft, setInsuranceDraft } from '../../services/order-draft'
 import { buildProductUrl } from '../../services/product-entry'
 import { openProductDocument } from '../../services/product-document'
 import { fitRichTextHtml } from '../../services/rich-text-html'
@@ -16,8 +17,18 @@ type ErrorMap = Record<string, string>
 const inputMaxLengths = { 身份证: 20, 手机: 11, 邮箱: -1, 文本: 50 }
 
 export default function InsurePage() {
-  const { config, loading, error, reload } = useProductConfig('insure')
-  const [savedDraft] = useState(() => Taro.getStorageSync<InsuranceDraft>(INSURANCE_DRAFT_KEY))
+  const { config, loading, error, reload, shareUser } = useProductConfig('insure')
+  const [savedDraft, setSavedDraft] = useState(getInsuranceDraft)
+  const activeDraft = useRef(savedDraft)
+  useDidShow(() => {
+    if (activeDraft.current !== getInsuranceDraft()) {
+      activeDraft.current = undefined
+      setSavedDraft(undefined)
+    }
+  })
+  useUnload(() => {
+    if (activeDraft.current && activeDraft.current === getInsuranceDraft()) clearInsuranceDraft()
+  })
   if (!config) return <View className='insure-page product-load-state ui-state'>
     <View className={loading ? 'ui-state-spinner' : 'ui-state-mark'}>{loading ? '' : '!'}</View>
     <Text className='ui-state-title'>{loading ? '正在加载投保信息…' : '投保信息暂时无法加载'}</Text>
@@ -27,16 +38,26 @@ export default function InsurePage() {
   const validSavedValues = savedDraft?.formValues && typeof savedDraft.formValues === 'object' && !Array.isArray(savedDraft.formValues) && Object.values(savedDraft.formValues).every((value) => typeof value === 'string')
   const invalidSelection = config.products.some((product) => (product.required || selections[product.id]) && !getSelectedPlan(product, selections)) || Object.keys(selections).some((id) => selections[id] && !config.products.some((product) => product.id === id))
   if (savedDraft?.productId !== config.id || !savedDraft.productConfig || !validSavedValues || invalidSelection || !config.products.some((product) => getSelectedPlan(product, selections))) {
-    return <View className='insure-page product-load-state ui-state'><View className='ui-state-mark'>!</View><Text className='ui-state-title'>投保方案已变更，请重新选择</Text><Button className='ui-primary-button' hoverClass='ui-button-hover' onClick={() => Taro.redirectTo({ url: buildProductUrl('/pages/plan/index', config.id, savedDraft?.shareUser) })}>重新选择方案</Button></View>
+    return <View className='insure-page product-load-state ui-state'><View className='ui-state-mark'>!</View><Text className='ui-state-title'>{savedDraft ? '投保方案已变更，请重新选择' : '投保信息已清除，请重新选择方案'}</Text><Button className='ui-primary-button' hoverClass='ui-button-hover' onClick={() => Taro.redirectTo({ url: buildProductUrl('/pages/plan/index', config.id, shareUser) })}>重新选择方案</Button></View>
   }
   const initialDraft = { ...savedDraft, productConfig: config, totalPremium: calculatePremium(config, selections) }
-  return <InsureContent key={config.id} productConfig={config} initialDraft={initialDraft} />
+  const saveDraft = (nextDraft: InsuranceDraft) => {
+    if (!activeDraft.current || activeDraft.current !== getInsuranceDraft()) {
+      activeDraft.current = undefined
+      setSavedDraft(undefined)
+      return false
+    }
+    activeDraft.current = nextDraft
+    setInsuranceDraft(nextDraft)
+    return true
+  }
+  return <InsureContent key={config.id} productConfig={config} initialDraft={initialDraft} saveDraft={saveDraft} />
 }
 
-function InsureContent({ productConfig, initialDraft }: { productConfig: ProductConfig; initialDraft: InsuranceDraft }) {
+function InsureContent({ productConfig, initialDraft, saveDraft }: { productConfig: ProductConfig; initialDraft: InsuranceDraft; saveDraft: (draft: InsuranceDraft) => boolean }) {
   const readItems = productConfig.forceRead.filter((item) => !item.important)
   const importantNotices = productConfig.forceRead.filter((item) => item.important)
-  const [draft, setDraft] = useState<InsuranceDraft>(initialDraft)
+  const [draft] = useState<InsuranceDraft>(initialDraft)
   const premiumText = draft.totalPremium.toFixed(2)
   const [values, setValues] = useState<Record<string, string>>(() => Object.fromEntries(productConfig.fieldGroups.flatMap((group) => group.fields.map((field) => [field.id, field.editable === false ? field.defaultValue || '' : draft.formValues[field.id] ?? field.defaultValue ?? '']))))
   const [errors, setErrors] = useState<ErrorMap>({})
@@ -122,10 +143,8 @@ function InsureContent({ productConfig, initialDraft }: { productConfig: Product
 
   const openForceRead = () => {
     const formValues = Object.fromEntries(productConfig.fieldGroups.flatMap(group => group.fields.map(field => [field.id, insuredFieldValue(field, values[field.id] || '')])))
+    if (!saveDraft({ ...draft, formValues })) return
     setValues(formValues)
-    const nextDraft = { ...draft, formValues }
-    setDraft(nextDraft)
-    Taro.setStorageSync(INSURANCE_DRAFT_KEY, nextDraft)
     if (readItems.length === 0 && importantNotices.length === 0) {
       Taro.navigateTo({ url: buildProductUrl('/pages/order-confirm/index', productConfig.id, draft.shareUser) })
       return

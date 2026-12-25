@@ -6,7 +6,8 @@ import { useOrder } from '../../hooks/use-order'
 import { amountYuan } from '../../services/order'
 import { coveragePeriod, DEFAULT_COVERAGE_PERIOD, parseOrderDetail } from '../../services/order-detail'
 import { orderActionBlockReason } from '../../services/order-safety'
-import { calculatePremium, getSelectedPlan, INSURANCE_DRAFT_KEY, InsuranceDraft, isProductConfigSnapshot } from '../../services/product'
+import { getInsuranceDraft } from '../../services/order-draft'
+import { calculatePremium, getSelectedPlan, InsuranceDraft, isProductConfigSnapshot } from '../../services/product'
 import { buildProductUrl, decodeEntryValue } from '../../services/product-entry'
 
 import './index.css'
@@ -126,7 +127,7 @@ function DraftOrderConfirmation({ productId }: { productId?: string }) {
   const [loaded, setLoaded] = useState(false)
 
   useDidShow(() => {
-    const storedDraft = Taro.getStorageSync<InsuranceDraft>(INSURANCE_DRAFT_KEY) || null
+    const storedDraft = getInsuranceDraft()
     setLoaded(true)
     if (!isConfirmableDraft(storedDraft, productId)) {
       setDraft(null)
@@ -147,7 +148,7 @@ function DraftOrderConfirmation({ productId }: { productId?: string }) {
   }) || [], [draft, productConfig])
 
   const pay = () => {
-    if (!isConfirmableDraft(draft, productId) || !selectedProducts.length) {
+    if (draft !== getInsuranceDraft() || !isConfirmableDraft(draft, productId) || !selectedProducts.length) {
       void Taro.showToast({ title: '保障方案已失效，请重新选择', icon: 'none' })
       return
     }

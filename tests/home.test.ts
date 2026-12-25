@@ -10,7 +10,8 @@ import { loadSourceModule } from './source-module'
 
 const bannerId = '9223372036854775806'
 const bannerLink = 'https://example.com/campaign?region=a%26b#details'
-const listId = '123'
+const firstListId = '9007199254740993'
+const listId = '9007199254740995'
 const base = 'https://www.zfxbaoxian.com/prod-api/wxmini'
 type Request = { url: string; method: string; data?: { pageNum?: number }; header: Record<string, string> }
 const ok = (value: unknown) => ({ statusCode: 200, data: JSON.stringify(value) })
@@ -28,20 +29,31 @@ beforeEach(() => {
   session.saveAuthSession({ token: 'local-test', headerName: 'Wx-Authorization' })
 })
 
-test('热门产品读取顶层分页、携带登录头并保留长 ID；忽略禁用/无 ID 的行', async () => {
+test('热门产品仅请求第一页，按接口顺序保留前两条及其长 ID', async () => {
+  let requests = 0
   Object.assign(Taro, { request: async (req: Request) => {
+    requests++
     assert.equal(req.url, `${base}/home/productList`)
     assert.equal(req.method, 'GET')
-    assert.deepEqual(req.data, { pageNum: 2, pageSize: 10, status: '0' })
+    assert.deepEqual(req.data, { pageNum: 1, pageSize: 2, status: '0' })
     assert.equal(req.header['Wx-Authorization'], 'Bearer local-test')
-    return { statusCode: 200, data: `{"code":200,"total":13,"rows":[{"productId":${bannerId},"productName":"示例产品","logoUrl":"/test.jpg"},{"productId":2,"status":"1"},{}]}` }
+    return { statusCode: 200, data: `{"code":200,"total":13,"rows":[
+      {"productId":${firstListId},"productName":"最新产品"},
+      {"productId":${listId},"productName":"示例产品","logoUrl":"/test.jpg"},
+      {"productId":${bannerId},"productName":"较早产品"}
+    ]}` }
   } })
-  const page = await home.fetchHomeProducts(2)
-  assert.deepEqual(page, { rows: [{ productId: bannerId, productName: '示例产品', productTitle: '', logoUrl: 'https://www.zfxbaoxian.com/test.jpg' }], hasMore: false })
+  assert.deepEqual(await home.fetchHomeProducts(), [
+    { productId: firstListId, productName: '最新产品', productTitle: '', logoUrl: '' },
+    { productId: listId, productName: '示例产品', productTitle: '', logoUrl: 'https://www.zfxbaoxian.com/test.jpg' }
+  ])
+  assert.equal(requests, 1)
   Object.assign(Taro, { request: async () => ok({ code: 200, data: [] }) })
   await assert.rejects(home.fetchHomeProducts(), /格式异常/)
+  Object.assign(Taro, { request: async () => ok({ code: 200, rows: [{ productId: firstListId, status: '1' }, {}] }) })
+  assert.deepEqual(await home.fetchHomeProducts(), [])
   Object.assign(Taro, { request: async () => ok({ code: 200, total: 0, rows: [] }) })
-  assert.deepEqual(await home.fetchHomeProducts(), { rows: [], hasMore: false })
+  assert.deepEqual(await home.fetchHomeProducts(), [])
 })
 
 // Exercise the actual home tap handlers and destination hook with simulated platform requests.
@@ -67,7 +79,8 @@ function homePage() {
   const page = loadSourceModule<{ default(): Element }>('src/pages/home/index.tsx', {
     react: h.react, 'react/jsx-runtime': { jsx, jsxs: jsx }, '@tarojs/taro': Taro,
     '@tarojs/components': { Button: 'Button', Image: 'Image', ScrollView: 'ScrollView', Swiper: 'Swiper', SwiperItem: 'SwiperItem', Text: 'Text', View: 'View' },
-    '../../components/bottom-navigation': 'BottomNavigation', '../../components/location-header': 'LocationHeader', '../../assets/images/home-insurance-banner.jpg': 'fallback.jpg',
+    '../../components/bottom-navigation': 'BottomNavigation', '../../components/location-header': 'LocationHeader', '../../components/service-shortcuts': 'ServiceShortcuts',
+    '../../components/rich-text': 'RichText', '../../assets/images/home-insurance-banner.jpg': 'fallback.jpg',
     '../../services/home': home, '../../services/session': session, '../../services/product-entry': entry, './index.css': {}
   })
   return () => h.render(page.default)
@@ -92,14 +105,16 @@ function homepageResponse(req: Request) {
   if (req.url === `${base}/home/companyList`) return ok({ code: 200, data: [] })
   throw Error('意外的测试请求: ' + req.url)
 }
-test('首页横幅优先打开关联产品，仅配置跳转页面时打开网页，两项均空时不跳转', async () => {
+test('热门产品卡片打开对应介绍页，横幅仍按关联产品或网页跳转', async () => {
   let detailReads = 0
   Object.assign(Taro, { request: async (req: Request) => {
     if (req.url === `${base}/home/productList`) return ok({ code: 200, rows: [{ productId: listId, productName: '列表专属产品' }], total: 1 })
-    if (req.url === `${base}/product/allInfo/${bannerId}`) {
+    if (req.url === `${base}/product/${listId}/base`) {
       detailReads++
-      return ok({ code: 200, data: { productId: bannerId, productName: '横幅专属产品', status: '0', planGroupList: [{ groupId: '1', planList: [{ planId: '2', price: 10 }] }] } })
+      return ok({ code: 200, data: { productId: listId, productName: '列表专属产品', status: '0' } })
     }
+    if (req.url === `${base}/product/${listId}/plan`) return ok({ code: 200, data: [{ groupId: '1', planList: [{ planId: '2', price: 10 }] }] })
+    if (['doc', 'phone', 'media'].some(endpoint => req.url === `${base}/product/${listId}/${endpoint}`)) return ok({ code: 200, data: [] })
     return homepageResponse(req)
   } })
   const render = homePage(); render(); await settle(); const tree = render()
@@ -119,32 +134,32 @@ test('首页横幅优先打开关联产品，仅配置跳转页面时打开网�
   const webView = webPage(Object.fromEntries(webTarget.searchParams))()
   assert.equal(webView.type, 'WebView')
   assert.equal(webView.props.src, bannerLink)
-  const target = new URL(navigations[1], 'https://local.invalid')
+  const target = new URL(navigations[0], 'https://local.invalid')
   const h = hooks()
   const { useProductConfig } = loadSourceModule<typeof import('../src/hooks/use-product')>('src/hooks/use-product.ts', {
     react: h.react, '@tarojs/taro': { ...Taro, useRouter: () => ({ path: target.pathname, params: Object.fromEntries(target.searchParams) }) },
     '../services/product': product, '../services/product-entry': entry, '../services/session': session
   })
-  h.render(useProductConfig); await settle()
-  assert.equal(h.render(useProductConfig).config?.title, '横幅专属产品'); assert.equal(detailReads, 1)
+  const renderIntro = () => h.render(() => useProductConfig('intro'))
+  renderIntro(); await settle()
+  assert.equal(renderIntro().config?.title, '列表专属产品'); assert.equal(detailReads, 1)
 })
-test('热门产品失败时 Banner 仍能点击；重试和加载更多保留服务端分页顺序', async () => {
+test('热门产品加载失败时横幅可点击，重试后两张产品卡片均可跳转', async () => {
   const pages: number[] = []
   Object.assign(Taro, { request: async (req: Request) => {
     if (req.url !== `${base}/home/productList`) return homepageResponse(req)
     pages.push(req.data!.pageNum!)
     if (pages.length === 1) return ok({ code: 500, msg: '测试服务繁忙' })
-    const rows = req.data!.pageNum === 1 ? Array.from({ length: 10 }, (_, i) => ({ productId: i + 1 })) : [{ productId: 10 }, { productId: 11 }]
+    const rows = [{ productId: firstListId }, { productId: listId }]
     return ok({ code: 200, rows, total: 12 })
   } })
   const render = homePage(); render(); await settle(); let tree = render()
   assert.equal(findAll(tree, 'product-card').length, 0)
   findAll(tree, 'hero-banner-image')[0].props.onClick!(); assert.deepEqual(navigations, [`/pages/index/index?productId=${bannerId}`])
   findAll(tree, 'home-retry')[0].props.onClick!(); await settle(); tree = render()
-  const more = findAll(tree, 'home-products-more')[0]; more.props.onClick!(); more.props.onClick!(); await settle(); tree = render()
-  assert.deepEqual(pages, [1, 1, 2]); const cards = findAll(tree, 'product-card'); assert.equal(cards.length, 11)
-  cards[10].props.onClick!(); assert.equal(navigations[1], '/pages/index/index?productId=11')
-  assert.equal(findAll(tree, 'home-products-more').length, 0)
+  assert.deepEqual(pages, [1, 1]); const cards = findAll(tree, 'product-card'); assert.equal(cards.length, 2)
+  cards.forEach(card => card.props.onClick!())
+  assert.deepEqual(navigations.slice(1), [`/pages/index/index?productId=${firstListId}`, `/pages/index/index?productId=${listId}`])
 })
 
 test('合作公司卡片打开后台配置的网页，空地址不跳转，加载失败时可复制原链接', async () => {

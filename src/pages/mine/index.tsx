@@ -10,7 +10,8 @@ import { clearAuthSession, hasAuthSession } from '../../services/session'
 import { clearUserProfile, fetchUserProfile, getUserProfile, hasProfileUserId } from '../../services/profile'
 import { logoutFromServer } from '../../services/auth'
 import { openAgreementPdf, type AgreementPdfType } from '../../services/agreement-pdf'
-import { INSURANCE_DRAFT_KEY, INSURANCE_ORDERS_KEY } from '../../services/product'
+import { clearInsuranceDraft } from '../../services/order-draft'
+import { INSURANCE_ORDERS_KEY } from '../../services/product'
 
 import './index.css'
 
@@ -56,7 +57,7 @@ export default function MinePage() {
     }
     clearAuthSession()
     clearUserProfile()
-    Taro.removeStorageSync(INSURANCE_DRAFT_KEY)
+    clearInsuranceDraft()
     Taro.removeStorageSync(INSURANCE_ORDERS_KEY)
     Taro.reLaunch({ url: '/pages/home/index' })
   }

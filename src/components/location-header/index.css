@@ -140,8 +140,21 @@
 }
 
 .region-selector-close::after,
+.region-selector-locate::after,
 .region-selector-action::after {
   border: 0;
+}
+
+.region-selector-locate {
+  align-self: flex-start;
+  flex: 0 0 auto;
+  padding: 14px 22px;
+  margin: 0 30px 12px;
+  border-radius: 12px;
+  color: #234a70;
+  background: #edf9ff;
+  font-size: 26px;
+  line-height: 1.4;
 }
 
 .region-selector-path {
