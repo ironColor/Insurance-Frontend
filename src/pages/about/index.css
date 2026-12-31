@@ -36,10 +36,6 @@
   line-height: 1.75;
 }
 
-.about-paragraph + .about-paragraph {
-  margin-top: 20px;
-}
-
 .about-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -69,16 +65,12 @@
   padding: 20px;
 }
 
-.about-credential-image,
-.about-activity-image {
+.about-credential-image {
   display: block;
   width: 100%;
-  background: #e8f2f8;
-}
-
-.about-credential-image {
   height: 192px;
   border-radius: 14px;
+  background: #e8f2f8;
 }
 
 .about-credential-title,
@@ -97,15 +89,6 @@
   margin-top: 6px;
   color: #23719f;
   font-size: 24px;
-}
-
-.about-activity {
-  overflow: hidden;
-  border-radius: 20px;
-}
-
-.about-activity-image {
-  height: 224px;
 }
 
 .about-preview {
